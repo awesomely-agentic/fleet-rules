@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Awesomely bot pre-push check (fleet v11): push only to your own repo's main,
-# never to fleet, user-template or bot-template, never a force-push, never a branch.
+# Awesomely bot pre-push check (fleet v12): push only to your own repo's main,
+# never to fleet, fleet-rules, user-template or bot-template, never a force-push, never a branch.
 # Install in BOTH of your clones (see the bot-memory-repo skill):
-#   your repo clone:  cp <fleet clone>/tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+#   your repo clone:  cp <fleet-rules clone>/tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 #                     git config --local awesomely.repo REPO     # e.g. <first-last>-bots
-#   your fleet clone: cp tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+#   your fleet-rules clone: cp tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 #                     (leave awesomely.repo unset there, so every push from it is blocked)
 # The setting lives in .git/config, which is never committed. Since fleet v11 the
 # shared write code can reach every repo in the org; this check keeps a mistake local.
@@ -21,10 +21,10 @@ fail() {
 url="${2:-}"
 repo=$(git config --local --get awesomely.repo || true)
 
-[ -n "$repo" ] || fail "awesomely.repo isn't set in this clone's local config, so nothing may be pushed from this clone (your fleet clone is read-only)."
+[ -n "$repo" ] || fail "awesomely.repo isn't set in this clone's local config, so nothing may be pushed from this clone (your fleet-rules clone is read-only)."
 case "$repo" in
   *[!a-z0-9-]*) fail "awesomely.repo is not a valid repo name." ;;
-  fleet|user-template|bot-template) fail "Bots never push to $repo. Only the fleet owner (or the maintainer bot, when the fleet owner asks) changes it." ;;
+  fleet|fleet-rules|user-template|bot-template) fail "Bots never push to $repo. Only the fleet owner (or the maintainer bot, when the fleet owner asks) changes it." ;;
 esac
 
 norm="${url%/}"; norm="${norm%.git}"

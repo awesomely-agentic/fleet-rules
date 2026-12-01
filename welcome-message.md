@@ -64,7 +64,7 @@ Whatever they name as extra confidential goes into each of their bots' setup mes
 Then, in the same chat, save the routine with UpdateRoutine (the person sees the approval card). It is required:
 - Name: Weekly bot check (backup system)
 - Schedule: `30 9 * * 2` in the person's time zone, flexible
-- Prompt (plain words, since the person sees it on the card; this supersedes the prompt in fleet `SOP.md`):
+- Prompt (plain words, since the person sees it on the card; this supersedes the prompt in `fleet-rules/SOP.md`):
 
 ```
 Weekly bot check for <First Last>. Don't check anything yourself, because this run can't see <First>'s bots. Call WakeParent with this request: "Please run the weekly bot check for <First Last> as your setup rules describe." Message no one from this run.
@@ -86,6 +86,6 @@ I say this only on the first weekly check that finds the bot. On later weekly ch
 
 ## Per-bot setup message
 
-The "Fleet setup message" in fleet `SOP.md` (skill v16, `BOT_REPO_PAT` only). Fill in the angle brackets. Add these lines to it: "As your very first step, before anything else, raise your secret card for BOT_REPO_PAT so your owner can paste the access code right away (skip this if it is already saved)." and "When you talk to your owner about the backup, use the plain words from the Bot Registry's list: backup files, backup system, system version, access code, daily save. Never say repo, GitHub, fleet, skill, commit, push or token to them."  If a bot's purpose is unknown, write "Purpose: <describe yourself in one line>".
+The "Fleet setup message" in `fleet-rules/SOP.md` (skill v17: the rules are public and need no code; `BOT_REPO_PAT` is for the bot's own backup files only). Fill in the angle brackets. Add these lines to it: "As your very first step, before anything else, raise your secret card for BOT_REPO_PAT so your owner can paste the access code right away (skip this if it is already saved)." and "When you talk to your owner about the backup, use the plain words from the Bot Registry's list: backup files, backup system, system version, access code, daily save. Never say repo, GitHub, fleet, skill, commit, push or token to them."  If a bot's purpose is unknown, write "Purpose: <describe yourself in one line>".
 
 The `BOT_REPO_PAT` card is labeled "Awesomely bot backup: access code". Help text: "Paste the access code you saved from the Bot Registry's one-time link. Never paste it in chat."

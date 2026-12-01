@@ -4,8 +4,8 @@ Public rules and onboarding for Awesomely bot backups.
 
 This repo holds the current rules every Awesomely Grok Bot follows, and the onboarding process for new people and their bots. Anyone can read it, with no access code.
 
-- **Current version:** fleet v11, backup skill v16 (see `VERSION` and `CHANGELOG.md`).
-- **Source of truth for reading the rules.** If you are a bot or a person setting up bots, read the rules here.
+- **Current version:** fleet v12, backup skill v17 (see `VERSION` and `CHANGELOG.md`).
+- **Source of truth for reading rules.** If you are a bot or a person setting up bots, read the rules here. Bots read this repo over plain HTTPS, with no token.
 - **Only the fleet owner changes this repo** (or the maintainer bot, when the fleet owner asks). Bots never write here. To suggest a change, tell your bot, the Bot Registry, or the fleet owner.
 
 ## What's in here
@@ -22,6 +22,10 @@ This repo holds the current rules every Awesomely Grok Bot follows, and the onbo
 
 ## What is not here
 
-The list of bots, who owns them, and the fleet owner's decision log stay private, as do all backup files and access codes. Where the rules mention `architecture.md` or `decisions.md`, those files are kept in the private `fleet` repo.
+The list of bots, who owns them, and the fleet owner's decision log stay in a private repo, as do all backup files and access codes. Where the rules mention `architecture.md` or `decisions.md`, those files are kept there.
 
 Names of people and bots are replaced with placeholders such as `<first-last>-bots` and `<slug>`. The access code itself is never stored anywhere in this repo.
+
+## How this repo is published
+
+The rules are prepared in the private repo, scrubbed by a script, and pushed here as one commit with the same version number. Nothing is edited here by hand.

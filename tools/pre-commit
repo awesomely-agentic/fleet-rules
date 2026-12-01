@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Awesomely bot pre-commit check: own-folder check, .github/ block, then secret scan.
 # Install in your own clone (see the bot-memory-repo skill):
-#   cp <your fleet clone>/tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
-#   cp <your fleet clone>/tools/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+#   cp <your fleet-rules clone>/tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#   cp <your fleet-rules clone>/tools/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
 #   git config --local awesomely.slug SLUG
 #   git config --local awesomely.layout user    # "user" for a user repo, "team" for a team bot repo
 # Those settings live in .git/config, which is never committed, so nothing in a

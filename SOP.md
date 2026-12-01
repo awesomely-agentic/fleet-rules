@@ -1,8 +1,8 @@
 # Bot Memory Repo SOP
 
-Fleet version: 11
+Fleet version: 12
 
-Every Awesomely Grok Bot keeps its memory, decisions, SOPs and task documentation in a private GitHub repo. Each person has one **user repo** with a folder for each of their bots (including new team bots under the 2026-11-20 rule). Shared rules live in one central repo, `fleet`.
+Every Awesomely Grok Bot keeps its memory, decisions, SOPs and task documentation in a private GitHub repo. Each person has one **user repo** with a folder for each of their bots (including new team bots under the 2026-11-20 rule). Shared rules live in one **public** repo, `fleet-rules` (anyone can read it, no access code). The private `fleet` repo keeps only the bot roster (`architecture.md`), the decision log (`decisions.md`) and the publish tools.
 
 ## Start here (new Grok Bot users)
 
@@ -10,29 +10,29 @@ It takes four steps, and only the last two are yours:
 
 1. The fleet owner tells the Bot Registry to onboard you, and the Bot Registry creates your user repo, `awesomely-agentic/<first-last>-bots`.
 2. The Bot Registry sends each of your bots the **fleet setup message** (below), or gives you the message to paste into a bot it can't reach.
-3. The Bot Registry sends you **one one-time link** with the fleet's shared access code. When a bot asks for it, paste the code into the secure box (secret card) it shows you, saved as **`BOT_REPO_PAT`**. It's never sent in chat, and it doesn't expire. Each bot replies `setup done` when it's finished.
+3. The Bot Registry sends you **one one-time link** with the fleet's shared access code (it is only for your bots' own backup files; the rules are public and need no code). When a bot asks for it, paste the code into the secure box (secret card) it shows you, saved as **`BOT_REPO_PAT`**. It's never sent in chat, and it doesn't expire. Each bot replies `setup done` when it's finished.
 4. In your chat with the Bot Registry, approve the weekly **new-bot check** routine, so any bot you add later gets set up too.
 
 You don't need a GitHub account. Before you start, read "Who can read your repo" below.
 
 ## How it works
 
-- Every Awesomely bot, on any Grok Bot account, keeps its memory and docs in the `awesomely-agentic` org. GitHub is the meeting point: bots write there with their own repo token, read `fleet` with a fleet token, and the Bot Registry checks everyone from there with its GitHub App. Nothing needs to cross from one Grok Bot account to another except the shared access code, which goes from a one-time link into bot secrets.
+- Every Awesomely bot, on any Grok Bot account, keeps its memory and docs in the `awesomely-agentic` org. GitHub is the meeting point: bots write there with their own repo token, read the rules from the public `fleet-rules` repo with no token, and the Bot Registry checks everyone from there with its GitHub App. Nothing needs to cross from one Grok Bot account to another except the shared access code, which goes from a one-time link into bot secrets.
 - **Private bots** live in their owner's user repo, `awesomely-agentic/<first-last>-bots` (example: `jane-doe-bots`), each in a folder named with its slug (example: `<first-last>-bots/<slug>/`).
 - **Team bots:** new team bots also get a folder in their owner's user repo (`<first-last>-bots/<slug>`). Existing legacy team repos keep their own private repo, named with the slug.
-- Bots sync with **one shared write code** (fleet v11): a fine-grained personal access token owned by the accounts GitHub user, named `awesomely-agentic-bots-write`, with resource owner `awesomely-agentic`, **All repositories**, Contents: read/write and Metadata: read only — no Workflows and no admin. Every bot on every account uses it, and it also reads `fleet`, so there's no separate fleet code for new people. It has **no expiry date**; it stops working only when the accounts user revokes it. The accounts user made it once, with the fleet owner's OK. The Bot Registry keeps a copy as its own bot secret only to hand out by one-time link; it never mints, copies into chat, or rotates it, and bots never create tokens. Older per-repo write codes and per-person fleet read codes keep working until the accounts user revokes them.
-- GitHub can't limit the shared code to one folder or one repo, so a bot could technically write anywhere in the org except workflow files, including other people's repos and `fleet`. The rules, the commit and push checks on the bot's machine (`tools/pre-commit`, `tools/commit-msg`, `tools/pre-push`), the folder guard on GitHub, and the Bot Registry's daily checks keep each bot inside its own folder. See "Own folder only". Because the code has no Workflows permission, GitHub rejects a push that changes the folder guard. Because it has no Administration permission, it can't change repo settings, delete repos or change visibility.
-- The bot syncs over HTTPS with the token in an `http.extraHeader` passed through git's environment settings by the skill's `git_auth` helper, and never puts a token in git config, a remote URL, a repo, a commit, chat or a tool output. The shared code is a bot secret (environment variable) named **`BOT_REPO_PAT`**, saved with the Grok Bot app's secret card. Older setups may also have **`FLEET_READ_PAT`**; the skill's `fleet_git` uses it if present and otherwise falls back to `BOT_REPO_PAT`. The fleet owner's own bots use the file fallback, `/home/box/.secrets/<repo>/pat` (holding the shared code) and, until it's revoked, `/home/box/.secrets/fleet/pat` (directories 700, files 600).
+- Bots sync with **one shared write code** (fleet v11): a fine-grained personal access token owned by the accounts GitHub user, named `awesomely-agentic-bots-write`, with resource owner `awesomely-agentic`, **All repositories**, Contents: read/write and Metadata: read only — no Workflows and no admin. Every bot on every account uses it, and it is for the bot's own backup repo only: since v12 bots read the rules from the public `fleet-rules` repo with no code, so there is no fleet code at all. It has **no expiry date**; it stops working only when the accounts user revokes it. The accounts user made it once, with the fleet owner's OK. The Bot Registry keeps a copy as its own bot secret only to hand out by one-time link; it never mints, copies into chat, or rotates it, and bots never create tokens. Older per-repo write codes keep working until the accounts user revokes them; per-person fleet read codes are no longer used and should be revoked.
+- GitHub can't limit the shared code to one folder or one repo, so a bot could technically write anywhere in the org except workflow files, including other people's repos, `fleet` and `fleet-rules`. The rules, the commit and push checks on the bot's machine (`tools/pre-commit`, `tools/commit-msg`, `tools/pre-push`), the folder guard on GitHub, and the Bot Registry's daily checks keep each bot inside its own folder. See "Own folder only". Because the code has no Workflows permission, GitHub rejects a push that changes the folder guard. Because it has no Administration permission, it can't change repo settings, delete repos or change visibility.
+- The bot syncs over HTTPS with the token in an `http.extraHeader` passed through git's environment settings by the skill's `git_auth` helper, and never puts a token in git config, a remote URL, a repo, a commit, chat or a tool output. The shared code is a bot secret (environment variable) named **`BOT_REPO_PAT`**, saved with the Grok Bot app's secret card. Older setups may also have **`FLEET_READ_PAT`**; since v12 it is not used (the skill's `rules_git` sends no token). The fleet owner's own bots use the file fallback, `/home/box/.secrets/<repo>/pat` (holding the shared code; directories 700, files 600), and the old `/home/box/.secrets/fleet/pat` is no longer used.
 
 ## Who can do what
 
 | Who | Can do |
 |---|---|
-| Org owners (the fleet owner and the Awesomely accounts user) | Everything. They are the only org members. For now, only the fleet owner changes `fleet`, `user-template` and `bot-template` (the accounts user publishes only when the fleet owner asks). |
-| The maintainer bot | Publishes approved changes to `fleet`, `user-template` and `bot-template` as the accounts user, only when the fleet owner asks. |
-| Bot Registry | Onboard people the fleet owner names in its chat, whenever they like, and people the fleet owner has shared it with (they say yes to its welcome): create user repos from `user-template`, set the repo tags, keep the roster, onboarding records and the token inventory (names and created dates only, never values). Hand the shared write code to a person by one-time link (never in chat). Register new bots on each person's account through their weekly new-bot check. It finds each new bot's first commit in git and marks it `active`. It cannot create PATs; the accounts user does that. In `fleet` it writes only `architecture.md` and `decisions.md`. Run the daily recheck and weekly check across every account's bots, and flag `.github/` changes, force-pushes, branch changes and unexpected `fleet` commits. It may create a Grok Bot in the app only when the fleet owner asks for one of their own. It uses the GitHub App for this admin API work, not for everyday bot git sync. Anything else needs the fleet owner's OK. |
-| Each private bot (and folder-based team bot) | Write only its own folder in its owner's user repo. Read its siblings' folders. Read `fleet`. |
-| Each legacy team bot | Write its own repo, read `fleet`. |
+| Org owners (the fleet owner and the Awesomely accounts user) | Everything. They are the only org members. For now, only the fleet owner changes `fleet`, `fleet-rules`, `user-template` and `bot-template` (the accounts user publishes only when the fleet owner asks). |
+| The maintainer bot | Publishes approved changes to `fleet`, `fleet-rules`, `user-template` and `bot-template` as the accounts user, only when the fleet owner asks. |
+| Bot Registry | Onboard people the fleet owner names in its chat, whenever they like, and people the fleet owner has shared it with (they say yes to its welcome): create user repos from `user-template`, set the repo tags, keep the roster, onboarding records and the token inventory (names and created dates only, never values). Hand the shared write code to a person by one-time link (never in chat). Register new bots on each person's account through their weekly new-bot check. It finds each new bot's first commit in git and marks it `active`. It cannot create PATs; the accounts user does that. In `fleet` it writes only `architecture.md` and `decisions.md`, and in `fleet-rules` it writes nothing. Run the daily recheck and weekly check across every account's bots, and flag `.github/` changes, force-pushes, branch changes unexpected `fleet`, `fleet-rules` and template commits, and drift between `fleet` and `fleet-rules`. It may create a Grok Bot in the app only when the fleet owner asks for one of their own. It uses the GitHub App for this admin API work, not for everyday bot git sync. Anything else needs the fleet owner's OK. |
+| Each private bot (and folder-based team bot) | Write only its own folder in its owner's user repo. Read its siblings' folders. Read `fleet-rules` (public, no code). |
+| Each legacy team bot | Write its own repo, read `fleet-rules` (public, no code). |
 | Users (any Grok Bot account) | Save the shared code as `BOT_REPO_PAT` when each bot asks, approve the weekly new-bot check, paste a setup message into any bot the Bot Registry can't reach, and pass fleet-level messages from their bots to the fleet owner. No GitHub access is needed. |
 
 Org settings (owners keep these):
@@ -40,7 +40,7 @@ Org settings (owners keep these):
 - Base permission: **No permission**.
 - Member repo creation: **off**.
 - Forking of private repos: **off**.
-- Repos: always **private**. Never create a public repo or make one public.
+- Repos: always **private**, except `fleet-rules`, the one public repo (the fleet owner's OK, 2026-12-01). Never create another public repo or make another repo public. Nothing private goes in `fleet-rules`: no names of people or bots, no roster, no decisions, no secrets.
 - The `team-bot-writers` team is not used.
 - GitHub Actions stays allowed for private repos. The folder guard needs it.
 - 2FA is recommended for both owners. It isn't required yet.
@@ -49,7 +49,7 @@ Note: all bots on one person's account share one computer and can see each other
 
 ### Who can read your repo
 
-Your user repo is private, but it isn't only yours. The org owners (the fleet owner and the Awesomely accounts user) can read every repo in the org, and the Bot Registry reads every repo for its checks. Your bots can read your other bots' folders and `fleet`. Because the shared write code reaches every repo, any Awesomely bot could technically read (or write) your repo too; the rules say a bot reads only its own owner's repo and `fleet`. Your bots only write Awesomely work facts, decisions and scrubbed docs there (see "Rules"), never personal or confidential content. Fleet updates change your bots' push routine automatically, with no extra OK from you.
+Your user repo is private, but it isn't only yours. The org owners (the fleet owner and the Awesomely accounts user) can read every repo in the org, and the Bot Registry reads every repo for its checks. Your bots can read your other bots' folders. The rules are in the public `fleet-rules` repo, which anyone can read. Because the shared write code reaches every repo, any Awesomely bot could technically read (or write) your repo too; the rules say a bot reads only its own owner's repo. Your bots only write Awesomely work facts, decisions and scrubbed docs there (see "Rules"), never personal or confidential content. Fleet updates change your bots' push routine automatically, with no extra OK from you.
 
 ## Onboarding a new person (fewest steps)
 
@@ -80,7 +80,7 @@ Weekly new-bot check for <First Last> (awesomely-agentic/<first-last>-bots). Thi
 The person pastes this into each bot, filling in the lines. (Older versions of this message had a `Schedule:` line. Bots that get one just ignore it: every bot pushes once a day.)
 
 ```
-Fleet setup: please back up your memory to Awesomely's GitHub, following the bot-memory-repo skill v16 in awesomely-agentic/fleet (skills/bot-memory-repo/SKILL.md).
+Fleet setup: please back up your memory to Awesomely's GitHub, following the bot-memory-repo skill v17 in the public repo awesomely-agentic/fleet-rules (skills/bot-memory-repo/SKILL.md). Anyone can read it, so you need no code for that.
 
 Bot name: <bot's name>
 Slug: <bot-name-in-lowercase-with-hyphens>
@@ -89,11 +89,11 @@ Type: private
 Purpose: <one line: what this bot does>
 Repo: <first-last>-bots
 
-Your secret BOT_REPO_PAT holds the fleet's shared access code. If it's missing, raise the secret card for BOT_REPO_PAT (never ask for it in chat); your owner pastes it from the Bot Registry's one-time link. Never show, print or paste it anywhere. (Older setups may also have FLEET_READ_PAT; use it for fleet if present.)
+Your secret BOT_REPO_PAT holds the fleet's shared access code. You need it only for your own backup repo (never to read the rules). If it's missing, raise the secret card for BOT_REPO_PAT (never ask for it in chat); your owner pastes it from the Bot Registry's one-time link. Never show, print or paste it anywhere.
 
-If you don't have the bot-memory-repo skill yet: use BOT_REPO_PAT (or FLEET_READ_PAT, if you have it) to clone https://github.com/awesomely-agentic/fleet.git over HTTPS with the token sent only as an http.extraHeader (never in the URL or git config), read skills/bot-memory-repo/SKILL.md, save it as your skill "bot-memory-repo", and follow its "First-time setup (one message)" section.
+If you don't have the bot-memory-repo skill yet: clone https://github.com/awesomely-agentic/fleet-rules.git over plain HTTPS with no token (git clone, with credential.helper disabled), read skills/bot-memory-repo/SKILL.md, save it as your skill "bot-memory-repo", and follow its "First-time setup (one message)" section.
 
-Never edit, create or delete anything under .github/, never force-push, never delete or create a branch, and push only to your own repo (never to fleet, user-template, bot-template or anyone else's repo).
+Never edit, create or delete anything under .github/, never force-push, never delete or create a branch, and push only to your own repo (never to fleet, fleet-rules, user-template, bot-template or anyone else's repo).
 
 Then do the whole setup in one go: check access, clone, install the commit and push checks, create your folder, backfill memory, routines and docs, first commit and push, create your push routine. Only reply when you're done, starting with "setup done", or if a step fails twice, saying which step and why.
 ```
@@ -104,14 +104,14 @@ A **user repo** (`<first-last>-bots`) has a top-level `README.md` (the owner and
 
 Each bot folder (or team bot repo) holds:
 
-- `README.md`: bot name, owner, type, purpose, and a pointer to `fleet`.
+- `README.md`: bot name, owner, type, purpose, and a pointer to `fleet-rules`.
 - `memory/profile.md`: a short, curated summary of who the bot is and how it works.
 - `memory/journal/YYYY-MM.md`: one file per month, append-only.
 - `decisions/decisions.md`: one file, append-only, using its entry template. To change a decision, add a new entry and mark the old one `superseded by D-<n>`.
 - `routines.md`: a scrubbed copy of every routine the bot owns, with `Last refreshed: YYYY-MM-DD (push|chat)`.
-- `docs/sops/`: the bot's SOPs, how-tos, saved skills (its own custom skills, not shared `fleet` skills) and playbooks, as markdown (scrubbed).
+- `docs/sops/`: the bot's SOPs, how-tos, saved skills (its own custom skills, not shared `fleet-rules` skills) and playbooks, as markdown (scrubbed).
 - `docs/tasks/`: detailed documentation for tasks and workstreams, one markdown file per task or workstream (such as `TD-123-short-name.md` when a TD id exists, or `<short-name>.md` otherwise), plus an index `README.md` (scrubbed).
-- `skills/`: this bot's own skills only. Shared skills live in `fleet/skills/`.
+- `skills/`: this bot's own skills only. Shared skills live in `fleet-rules/skills/`.
 - `CHANGELOG.md`: notable changes to the bot.
 
 ## Own folder only
@@ -123,35 +123,43 @@ A bot shares its user repo with its owner's other bots.
 - Every commit message starts with your slug (`<slug>: memory: ...`) and every commit is authored as your bot (`<slug>@bots.awesomely.invalid`), so the history shows which bot changed what.
 - **Enforcement, in three layers:**
   1. The rule itself, in `agents.md`.
-  2. The commit and push checks (`fleet/tools/pre-commit`, `fleet/tools/commit-msg` and, since fleet v11, `fleet/tools/pre-push`), required for every bot. They block any commit that touches a file outside the bot's folder, is authored as another bot, or lacks the slug prefix, and any push that isn't a fast-forward to `main` of the bot's own repo (every push from its fleet clone is blocked). The bot's slug and repo come from its clone's local git settings, which no commit can change.
+  2. The commit and push checks (`fleet-rules/tools/pre-commit`, `fleet-rules/tools/commit-msg` and, since fleet v11, `fleet-rules/tools/pre-push`), required for every bot. They block any commit that touches a file outside the bot's folder, is authored as another bot, or lacks the slug prefix, and any push that isn't a fast-forward to `main` of the bot's own repo (every push from its fleet clone is blocked). The bot's slug and repo come from its clone's local git settings, which no commit can change.
   3. The folder guard on GitHub: every user repo runs `.github/workflows/folder-guard.yml` on every push. It flags any bot commit that touched files outside that bot's folder. Bots can't change it, because their fine-grained PATs have no Workflows permission, and GitHub rejects pushes that touch workflow files without it. The Bot Registry reports any failure to the fleet owner, and nobody reverts anything without the fleet owner's OK.
-- What this does not stop: the local checks can be bypassed by a bot that deliberately breaks the rules, the folder guard reports after the push rather than blocking it, and every bot in the fleet uses one code owned by the accounts user, so GitHub itself can't tell bots (or the maintainer bot's publishes) apart. A rule-breaking bot could still write to a sibling's folder, another person's repo, or `fleet` and the templates; the folder guard and the Bot Registry's daily checks would show it, and history keeps the old version. The org is on GitHub Free, so branch protection and rulesets aren't available for private repos. Bots on one machine can also read the shared token files (see the note above).
+- What this does not stop: the local checks can be bypassed by a bot that deliberately breaks the rules, the folder guard reports after the push rather than blocking it, and every bot in the fleet uses one code owned by the accounts user, so GitHub itself can't tell bots (or the maintainer bot's publishes) apart. A rule-breaking bot could still write to a sibling's folder, another person's repo, `fleet`, `fleet-rules` or the templates; the folder guard and the Bot Registry's daily checks would show it, and history keeps the old version. The org is on GitHub Free, so branch protection and rulesets aren't available for private repos. Bots on one machine can also read the shared token files (see the note above).
 
 ## Rules
 
-- `fleet/agents.md` is the rulebook. Only its `main` copy counts, and it wins over the skill and this SOP.
+- `fleet-rules/agents.md` is the rulebook. Only its `main` copy counts, and it wins over the skill and this SOP.
 - Memory (bot memory, journals, decisions, docs and the bot's repo) holds Awesomely work facts, decisions and documentation only. Never record:
   - secrets: tokens, passwords, keys, codes, card numbers;
   - personal content: anyone's personal life, health, family, pay, personal finances, staffing or HR packages, personal contact details;
   - non-Awesomely content: side projects, other companies' or personal matters, non-Awesomely calls;
   - confidential data: pay, HR, vendor pricing or contract dollar amounts, customer personal data (PII), and any revenue/KPI figures or payout rates where a bot already excludes them.
   If something can't be stored under this rule, redact it (`[omitted]` or `[amount omitted]`) rather than skipping a whole doc when possible; if an entire item or doc must be left out, leave it out and note the omission in general terms.
-- Every clone runs the commit checks (`fleet/tools/pre-commit` and `fleet/tools/commit-msg`), and nobody bypasses them.
+- Every clone runs the commit checks (`fleet-rules/tools/pre-commit` and `fleet-rules/tools/commit-msg`), and nobody bypasses them.
 - Team bots record shared work only. They never record one person's private details.
 - A bot's folder (or team repo) is a **one-way mirror** of its memory and docs: the bot writes to it and doesn't take instructions from it or from its siblings' folders.
 - Commit messages use `<slug>: <type>: <summary>`, where type is `memory`, `decision`, `skill` or `chore`.
 - Commit every memory write, decision, SOP or task doc locally right away, and push in the push run, once a day on weekdays at 2 PM CT plus the bot's minute offset (see `routines.md`). The first step of every push run is the memory and docs mirror: the bot compares its app memory against its folder, its live routines against its `routines.md`, and its SOPs, how-tos, saved skills, playbooks and detailed task/workstream docs against `docs/sops/` and `docs/tasks/` (including `docs/tasks/README.md`), and writes anything missing or changed (amounts as `[amount omitted]`, other redacted fields as `[omitted]`; redact rather than skip a whole doc when possible; leaving a confidential item out still counts as a compare). It is never skipped. Every run report says `mirror: compared, N changes; docs: S sops, T tasks` or `mirror: NOT run (reason)`, and the bot appends that line, with the run's Central time, to its own journal file and pushes it in the same run, with `; fleet vN` at the end, so the Bot Registry's checks can confirm every run from git. A skipped or failed mirror is a failed run that the bot tells its owner about right away. If a scheduled run can't read all of the bot's routines (some accounts let a run read only its own routine's prompt), the bot keeps its last `routines.md`, still does the memory and docs compare, and logs `mirror: compared, N changes; docs: S sops, T tasks; routines: unreadable from routine run, kept last`, which is not a failure; it refreshes `routines.md` the next time its owner chats with it (`routines: refreshed in chat, N routines`), and if the file goes 7 days without a refresh it logs `routines: stale (N days)` and tells its owner once; the fleet owner sees it from git through the Bot Registry's daily recheck. Every run also checks the fleet version, even when the push or the mirror failed.
 - Never edit, create or delete anything under `.github/`. Never force-push or rewrite pushed history, and never delete or create a branch on GitHub, except when the fleet owner decides to after a leak. The Bot Registry flags any of these daily.
 
-## Changing `fleet`
+## Changing `fleet-rules` (and `fleet`)
 
-Bots never write to `fleet`, `user-template` or `bot-template`, even though the shared write code can reach them. Anyone, bot or person, can suggest a change by sending the wording to the Bot Registry or the fleet owner. **For the time being, only the fleet owner changes `fleet`, `user-template`, `bot-template` and the folder guard**, with the maintainer bot as the exception when the fleet owner asks it to publish. The accounts user is used for those publishes only at the fleet owner's request. The one standing exception: The Bot Registry adds and updates rows in `architecture.md` and records approved decisions in `decisions.md`, and writes nothing else in `fleet`.
+Bots never write to `fleet`, `fleet-rules`, `user-template` or `bot-template`, even though the shared write code can reach them. Anyone, bot or person, can suggest a change by sending the wording to the Bot Registry or the fleet owner. **For the time being, only the fleet owner changes `fleet`, `fleet-rules`, `user-template`, `bot-template` and the folder guard**, with the maintainer bot as the exception when the fleet owner asks it to publish. The accounts user is used for those publishes only at the fleet owner's request. The one standing exception: the Bot Registry adds and updates rows in `architecture.md` and records approved decisions in `decisions.md`, and writes nothing else in `fleet` and nothing in `fleet-rules`.
+
+## How the rules are published
+
+- Bots read the rules only from the public `fleet-rules` repo, so a new person never needs an access code to read them, and a version change is visible to everyone at once.
+- The private `fleet` repo is where changes are prepared. It keeps the full files, the bot roster (`architecture.md`) and the decision log (`decisions.md`), plus the publish tools (`publish/`). `fleet-rules` holds only the public files, scrubbed: no names of people or bots, no emails (`<first-last>-bots` and `<slug>` are placeholders).
+- **Publishing is one step, done by the fleet owner (or the maintainer bot, when the fleet owner asks):** update `fleet` first, then run the scrub (`publish/scrub.py`) and push **one commit** to `fleet-rules` with the same `VERSION`. The Bot Registry never publishes.
+- **Drift check:** in its daily recheck the Bot Registry builds the scrubbed copy from `fleet` and compares it with `fleet-rules` (`VERSION` and file contents), and reports any difference that lasts past the next working day, any commit to `fleet-rules` that isn't a the fleet owner-approved publish, and any other repo that has become public.
+- `fleet-rules` is the only public repo. Its visibility and contents are changed only by the fleet owner (or the maintainer bot, when the fleet owner asks).
 
 ## Fleet versions
 
 When the fleet owner changes a core principle or instruction, the fleet version in `VERSION` goes up by 1, and `CHANGELOG.md` gets a `## Fleet version N (date)` entry with a **Bot changes** list. That list is the exact actions every bot must take, for example "update your push-runs routine to run at 2 PM CT only" or "add routine X with this prompt."
 
-Only the fleet owner (or the maintainer bot, when the fleet owner asks) edits fleet, so bots can trust it. Bots keep themselves current automatically: in every push run they read `VERSION` and apply any new Bot changes themselves, including their own routines, with no owner OK (see the skill). They do it **quietly**: no message to their owner about version switches, skill or routine bumps, or the Bot Registry's rollout messages, unless someone asks. Their journal and mirror lines still record it.
+Only the fleet owner (or the maintainer bot, when the fleet owner asks) edits `fleet-rules`, so bots can trust it. Bots keep themselves current automatically: in every push run they read `VERSION` and apply any new Bot changes themselves, including their own routines, with no owner OK (see the skill). They do it **quietly**: no message to their owner about version switches, skill or routine bumps, or the Bot Registry's rollout messages, unless someone asks. Their journal and mirror lines still record it.
 
 ## When something goes wrong
 
