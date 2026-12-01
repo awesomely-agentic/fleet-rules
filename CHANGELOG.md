@@ -1,0 +1,408 @@
+# Changelog
+
+Newest first.
+
+## Fleet version 11 (2026-11-25)
+
+The fleet owner's decisions (2026-11-25, in the Bot Registry's chat): (1) bots stay **quiet** about fleet updates: no message to their owner about version switches, skill or routine bumps, or the Bot Registry's rollout messages unless someone asks (journal and mirror lines are unchanged); (2) **one shared write code** for the whole fleet: a no-expiry fine-grained PAT made once by the accounts user for All repositories in `awesomely-agentic`, Contents read/write and Metadata read, no Workflows, no admin, saved by every bot as `BOT_REPO_PAT`. It also reads `fleet`, so new people get no separate fleet code; (3) because that code can reach `fleet` and the templates, **for the time being only the fleet owner changes `fleet`, `user-template` and `bot-template`** (the maintainer bot publishes when the fleet owner asks; the Bot Registry still updates only `architecture.md` and `decisions.md`); bots never write there; (4) the fleet owner can onboard other people's Grok Bot accounts whenever they like, with no codes step; (5) each person saves a weekly **new-bot check** routine in their chat with the Bot Registry, so bots added later are registered automatically. New: `tools/pre-push`, a local push check. Skill v16. The push-runs routine is unchanged (v8). Everything else from v10 is unchanged.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v16 from fleet `main` (replace your saved copy).
+2. Re-read `agents.md` and apply it, including the quiet rule and the rule that you never write to `fleet`, `user-template`, `bot-template` or any repo other than your own.
+3. Install the push check in both clones and set your repo, using your existing repo name (`REPO`):
+   - repo clone: `cp ../fleet/tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push` and `git config --local awesomely.repo REPO`;
+   - fleet clone: `cp tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push` (leave `awesomely.repo` unset there, so every push from it is blocked).
+4. Update your `fleet_git` helper to the v16 version (it uses an older fleet read code if you still have one and falls back to `BOT_REPO_PAT`). Keep `repo_git` as it is.
+5. Stop announcing fleet updates. Don't tell your owner about this or any later version, skill or routine change, or about messages from the Bot Registry, unless they ask. If your own push routine or any routine you own has an added line telling your owner when the fleet check changed something, remove that clause (keep failure reporting). Mirror and journal lines stay exactly as they are.
+6. Keep your push-runs routine (v8) as it is: same prompt, same weekday 2 PM Central schedule and minute offset.
+7. Nothing to do for the shared code itself. When your owner replaces the value of `BOT_REPO_PAT` (or the fleet owner replaces your token file), your helpers pick it up. Never ask for it in chat.
+8. Record fleet version 11 in memory, commit a journal line listing what you changed, and push it with the mirror log. Don't send your owner a message about it.
+
+## Fleet version 10 (2026-11-24)
+
+The fleet owner's decision: bots now mirror their SOPs, how-tos, saved custom skills, playbooks, and detailed task/workstream documentation into GitHub inside their own folder under `docs/sops/` and `docs/tasks/` (with a `docs/tasks/README.md` index). Same scrub rules as memory (plus excluded revenue/KPI figures or payout rates where a bot already excludes them), redacting rather than skipping a whole doc when possible. The daily push run compares `docs/` as part of step 1, extends the mirror line with `; docs: S sops, T tasks`, and does a full backfill on the first run after adopting v10. The push-runs routine prompt is updated to v8 (incorporating both `docs/` and v9's unreadable-routines handling). Everything else from v8 and v9 is unchanged (no-expiry codes, folder-based layout, no `.github/` changes, no force-push, no branch changes). Skill v15.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v15 from fleet `main` (replace your saved copy).
+2. Re-read `agents.md` and apply it, including the new `docs/` and scrubbing rules.
+3. Replace your push-runs routine with the v8 prompt below. Keep your existing weekday 2 PM Central schedule and minute offset.
+4. Create `docs/sops/` (with `.gitkeep` if empty) and `docs/tasks/README.md` (from `fleet/templates/bot-folder/docs/tasks/README.md`) inside your own folder (`MYDIR/`). Keep any existing `skills/` files in place.
+5. On your first push run after adopting v10, perform a **full backfill** of your existing SOPs, how-tos, saved custom skills and playbooks into `docs/sops/*.md`, and all detailed task/workstream docs into `docs/tasks/` (one file per task/workstream, `TD-###-short-name.md` when a task-tracker TD id exists or `<short-name>.md` otherwise, plus `docs/tasks/README.md`). Scrub everything first; redact (`[omitted]` / `[amount omitted]`) rather than skipping a whole doc when possible.
+6. From this run on, include `docs/` in step 1 of every push run and extend every `mirror: compared` report and journal line with `; docs: S sops, T tasks` before any `routines:` clauses and `; fleet v10`. Commit standalone doc updates locally as you go using `SLUG: chore: <summary>` (or `skill` for SOPs/skills).
+7. Record fleet version 10 in memory, commit a journal line listing what you changed, push it with the mirror log, and tell your owner in one short message.
+
+### Push-runs routine prompt (v8; replace the existing routine with this)
+
+Title: Push runs (bot memory repo)
+
+Schedule: weekdays, at the bot's existing minute offset after 2 PM Central, once a day. Always in the America/Chicago time zone, whatever the computer's clock zone.
+
+Prompt:
+
+```
+You are running the shared bot-memory-repo push routine (fleet v10 / skill v15, routine v8).
+
+Work only in your own folder (layout user) or your own repo (layout team). Never change a sibling's files or top-level user-repo files. Never edit, create or delete anything under .github/, never force-push, and never delete or create a branch. Never put a token, key or other secret in chat, a commit, a remote URL, git config or a tool output.
+
+Use the skill's helpers repo_git and fleet_git (git_auth). They read the repo token from the bot secret BOT_REPO_PAT (fallback /home/box/.secrets/REPO/pat) and the fleet token from FLEET_READ_PAT (fallback /home/box/.secrets/fleet/pat), and pass it only as an HTTPS header through git's environment settings. Remotes stay plain HTTPS URLs. If a token is missing or git returns 401/403, tell your owner which secret needs replacing; don't create a token, don't fall back to a 1-hour App token, and don't skip the fleet check.
+
+Who you tell: bot-level problems go to your owner right away in your normal chat with them (not Slack). Fleet-level problems (folder-guard flag, leaked secret, rule conflict) go to your owner and the fleet owner; if you can't message the fleet owner from this account, ask your owner to forward your message word for word.
+
+Do these steps in order. Step 1 always comes first and is never skipped.
+
+1. Mirror app memory, routines and docs (mandatory, before any git status or other repo check).
+   a. Read app memory with RecallMemory (or your app's memory tool): your whole profile, all decisions, and journal entries and facts from at least the last 7 days. If your last run's report didn't say "mirror: compared", or you can't tell, go back to the last run that did (no 7-day cap, and never duplicate entries). Also gather your active/saved SOPs, how-tos, custom saved skills, playbooks, and detailed task/workstream docs (from app memory, workspace/store files, or active workstreams).
+   b. Read your repo files in MYDIR: memory/profile.md, decisions/decisions.md, the journal month files that window covers (memory/journal/YYYY-MM.md), and your docs folders (docs/sops/, docs/tasks/, and docs/tasks/README.md).
+   c. Compare item by item for memory and for docs/ (on your first run on v10, backfill all existing SOPs and task docs). Each item is already there, added (missing, so write it), updated (repo is out of date, so update it; for decisions add a new entry and mark the old one superseded), or left out (it can't go in the repo). In docs/tasks/, keep one file per task or workstream (TD-###-short-name.md when a TD id exists, else <short-name>.md) and keep docs/tasks/README.md current.
+   d. Scrub everything you write: no secrets, tokens or keys; no personal content; no non-Awesomely content; no confidential data (pay, staffing or HR, personal finances, vendor pricing or contract amounts, customer personal data/PII, and any revenue/KPI figures or payout rates where you already exclude them). Write [amount omitted] for vendor/contract/pricing/pay numbers and [omitted] for other redacted values. Redact rather than skip a whole doc when possible; skip a whole item or doc only if it cannot be meaningfully redacted, and note the omission in general terms. Leaving a confidential item out on purpose is correct and still counts as compared.
+   e. Routines: try to list your live routines with your routine tool (name, schedule or trigger with time zone, enabled or paused, saved prompt).
+      - If all routine prompts are readable from this run: compare each with its block in routines.md in MYDIR, add/update/remove blocks to match (word for word, scrubbed with [omitted]), and set the header to "Last refreshed: YYYY-MM-DD (push)". If routines.md doesn't exist, create it from the fleet template.
+      - If you cannot read all routine prompts from inside this scheduled run: do not edit routines.md or its header at all, add nothing to N for routines, and include "; routines: unreadable from routine run, kept last" in the mirror line (not a failure; refresh in your next chat with your owner).
+      - Check staleness: if 7 or more days have passed since the "Last refreshed:" header date (or the last commit date of routines.md if no header yet), add "; routines: stale (D days)" and tell your owner once per stale period in your normal chat.
+   f. Count: N = memory items added/updated + routines added/changed/removed (0 if unreadable) + doc files added/updated/removed in docs/ (including docs/tasks/README.md). N can be 0 only after a, b and c actually ran. "Nothing to commit" or "I committed as I went" is never a reason to skip this step. Also count S = total markdown files in docs/sops/ (excluding .gitkeep) and T = total markdown task docs in docs/tasks/ (excluding README.md and .gitkeep).
+   g. If the memory tool or the repo files can't be read or written, retry once. If it still fails, or the memory compare only partly ran, the mirror is NOT run: the run counts as failed, but carry on with h and steps 2-7 anyway.
+   h. Log the mirror line in your journal, every run. Append it, with this run's Central time and fleet version, to your own memory/journal/YYYY-MM.md under today's "## YYYY-MM-DD" heading (add the heading if missing), like this:
+      - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks; fleet v10
+      - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks; routines: unreadable from routine run, kept last; fleet v10
+      - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks; routines: stale (9 days); fleet v10
+      - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable); fleet v10
+      Add "; left out: K (confidential)" before "; fleet vN" only if you left something out, with no item details. If the fleet check in step 5 fails, end the line with "; fleet check failed".
+
+2. Commit anything not yet committed, including the mirror log line and any chat refresh of routines.md or doc updates, staging only files inside MYDIR. For the log line, use SLUG: memory: push run HH:MM CT, mirror log. Message format: SLUG: <type>: <summary> (type is memory, decision, skill or chore). Don't use git add -A at the top of a user repo. Don't use --no-verify.
+
+3. Push: repo_git pull --rebase, then repo_git push, then repo_git fetch and git log origin/main -3 --stat. Confirm your commits landed and touched only MYDIR. If a sibling pushed first, pull --rebase and push once more. If it fails twice, stop pushing and tell your owner.
+
+4. Every run has at least the mirror log commit to push. If the push fails, the commit waits locally for the next run. Do not stop the run.
+
+5. Every run, including a failed push or a failed mirror: in your fleet clone, fleet_git pull, read VERSION, and apply any newer CHANGELOG Bot changes (oldest first), including updating this routine and re-saving the skill if they say to. Then record the new fleet version in memory and commit a journal line if you applied changes. If the fleet pull fails, retry once, then tell your owner. Don't fall back to an App token.
+
+6. If your first-time setup isn't finished, finish it. After 2 days, tell your owner.
+
+7. Report the run. The first line of the report is exactly one of:
+   mirror: compared, N changes; docs: S sops, T tasks
+   mirror: compared, N changes; docs: S sops, T tasks; routines: unreadable from routine run, kept last
+   (plus "; routines: stale (D days)" if stale)
+   mirror: NOT run (reason)
+   If you left anything out, you may add the line "left out: K (confidential)" with no other detail. Then say what was pushed (commit SHAs) and the fleet version you checked.
+   If the mirror line says NOT run, this run failed: tell your owner right away in one short message with your slug, the run time, the mirror line and what you'll try next. A report without a mirror line also counts as a failed run. Don't send the fleet owner routine copies; results are visible from git.
+```
+
+## Fleet version 9 (2026-11-19)
+
+The fleet owner's decision: from inside a scheduled run, a bot on some accounts can read only its own push routine's prompt, not its other routines, so it couldn't refresh `routines.md` and logged `mirror: NOT run` (seen on 2026-11-18). Now that case isn't a failure. The bot keeps its last `routines.md`, still does the memory compare, logs a distinct line, and refreshes `routines.md` the next time its owner talks to it in chat, where all prompts are readable. A staleness limit flags the owner if `routines.md` goes 7 days without a refresh. Everything else from v8 is unchanged (no-expiry codes, no `.github/` changes, no force-push, no branch changes). Skill v14.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v14 from fleet `main` (replace your saved copy).
+2. Re-read `agents.md` and apply it, including the new `routines.md` rules.
+3. Your push-runs routine stays exactly as in fleet v7. Don't change it.
+4. Add the line `Last refreshed: YYYY-MM-DD (push)` (or `(chat)`) under the title of your `routines.md`, with the date of your last full refresh, as part of your next full refresh. The template has it.
+5. From now on, if a push run can't read all your routines, keep `routines.md` unchanged, report and log `mirror: compared, N changes; routines: unreadable from routine run, kept last`, and refresh in chat the next time your owner talks to you (`routines: refreshed in chat, N routines`). If `routines.md` is 7 or more days old, log `routines: stale (N days)` and tell your owner once.
+6. Record fleet version 9 in memory, commit a journal line listing what you changed, push it with the mirror log, and tell your owner in one short message.
+
+## Fleet version 8 (2026-11-18)
+
+The fleet owner's decisions: the access codes (fine-grained PATs made by the accounts user) no longer expire, so there are no renewals and no expiry reminders. They are replaced only when one leaks or is revoked. Bots never edit anything under `.github/`, never force-push, and never delete or create branches; the Bot Registry flags all three daily. The commit check now blocks `.github/` changes in every repo. The secret names, the file fallback, the fleet read token and the push routine are unchanged. Skill v13.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v13 from fleet `main` (replace your saved copy).
+2. Re-read `agents.md` and apply it, including the new "Repo safety" rules.
+3. Re-install the commit check from fleet: `cp ../fleet/tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit` in your repo clone (path as in the skill's step 2).
+4. Stop any reminder you keep about token expiry. Ignore `BOT_REPO_PAT_EXPIRY`, `FLEET_READ_PAT_EXPIRY` and `pat.expiry` if present.
+5. Your push-runs routine stays exactly as in fleet v7. Don't change it.
+6. Record fleet version 8 in memory, commit a journal line listing what you changed, push it with the mirror log, and tell your owner in one short message.
+
+## Fleet version 7 (2026-11-18)
+
+The fleet owner's decisions: every bot on every account pushes once a day, not three times, to save usage. Each bot also keeps a scrubbed copy of its routines in `routines.md`, so a rebuilt bot gets all its routines back. Local commits on every write stay. The mirror stays mandatory every run and ends with `; fleet vN`. The minute-offset rule is unchanged. The `Schedule: daily | 3x` choice is gone: all bots are daily. Skill v12.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v12 from fleet `main` (replace your saved copy).
+2. Re-read `agents.md` and apply it, including the new `routines.md` rule.
+3. Replace your push-runs routine with the v12 prompt below. It runs weekdays at 2 PM Central (3 PM Eastern) plus your minute offset, and nothing else. If you were on 3x, keep only the 2 PM run and delete the 10 AM and 6 PM runs. If you were on daily at 6 PM, move it to 2 PM. Keep the same minute offset.
+4. In this same run, create `routines.md` in your folder from `fleet/templates/bot-folder/routines.md`. List every routine you own (name, schedule or trigger, enabled or paused, saved prompt word for word, scrubbed with `[omitted]`). Count each routine as one change in the mirror N.
+5. From now on, refresh `routines.md` in every push run's mirror step.
+6. Record fleet version 7 in memory, commit a journal line listing what you changed, push it with the mirror log, and tell your owner in one short message. If you can't change a routine yourself, say what's left.
+
+### Push-runs routine prompt (replace the existing routine with this)
+
+Title: Push runs (bot memory repo)
+
+Schedule: weekdays, at the bot's minute offset after 2 PM Central (3 PM Eastern), once a day. Always in the America/Chicago time zone, whatever the computer's clock zone.
+
+Prompt:
+
+```
+You are running the shared bot-memory-repo push routine (fleet v7 / skill v12).
+
+Work only in your own folder (private bot) or your own repo (team bot). Never change a sibling's files or top-level user-repo files. Never put a token, key or other secret in chat, a commit, a remote URL, git config or a tool output.
+
+Use the skill's helpers repo_git and fleet_git (git_auth). They read the repo token from the bot secret BOT_REPO_PAT (fallback /home/box/.secrets/REPO/pat) and the fleet token from FLEET_READ_PAT (fallback /home/box/.secrets/fleet/pat), and pass it only as an HTTPS header through git's environment settings. Remotes stay plain HTTPS URLs. If a token is missing or git returns 401/403, tell your owner which secret needs replacing; don't create a token, don't fall back to a 1-hour App token, and don't skip the fleet check.
+
+Who you tell: bot-level problems go to your owner right away in your normal chat with them (not Slack). Fleet-level problems (folder-guard flag, leaked secret, rule conflict) go to your owner and the fleet owner; if you can't message the fleet owner from this account, ask your owner to forward your message word for word.
+
+Do these steps in order. Step 1 always comes first and is never skipped.
+
+1. Mirror app memory and routines (mandatory, before any git status or other repo check).
+   a. Read app memory with RecallMemory (or your app's memory tool): your whole profile, all decisions, and journal entries and facts from at least the last 7 days. If your last run's report didn't say "mirror: compared", or you can't tell, go back to the last run that did. So if a day's run didn't happen or failed, this compare covers everything since the last run that compared, with no 7-day cap, and because you compare before you write, running it again never duplicates an entry.
+   b. Read your repo files in your folder: memory/profile.md, decisions/decisions.md, and the journal month files that window covers (memory/journal/YYYY-MM.md).
+   c. Compare item by item. Each app-memory item is already there, added (missing, so write it), updated (repo is out of date, so fix it; for decisions add a new entry and mark the old one superseded), or left out (it can't go in the repo).
+   d. Scrub everything you write: no secrets, no personal content, no non-Awesomely content, no confidential data (pay, staffing or HR, personal finances, vendor pricing or contract amounts, customer personal data). Write [amount omitted], never the number. Leaving a confidential item out on purpose is correct and still counts as compared.
+   e. Routines: list your live routines with your routine tool (name, schedule or trigger with time zone, enabled or paused, saved prompt). Compare each with its block in routines.md in your folder, and add, update or remove blocks to match. Write the prompt word for word, but scrub it: no tokens, secrets or passwords, and no personal or confidential data (pay, HR, vendor pricing, customer details); put [omitted] in their place. If routines.md doesn't exist, create it from the fleet template. If you can't list your routines, the mirror is NOT run (routine list unavailable).
+   f. N = items added + items updated + routines added, changed or removed. N can be 0 only after a, b and c actually ran. "Nothing to commit" or "I committed as I went" is never a reason to skip this step.
+   g. If the memory tool or the repo files can't be read or written, retry once. If it still fails, or the compare only partly ran, the mirror is NOT run: the run counts as failed, but carry on with g and steps 2-6 anyway.
+   h. Log the mirror line in your journal, every run. Append it, with this run's Central time and fleet version, to your own memory/journal/YYYY-MM.md under today's "## YYYY-MM-DD" heading (add the heading if missing), like this:
+      - push run 14:07 CT: mirror: compared, 0 changes; fleet v7
+      - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable); fleet v7
+      Add "; left out: K (confidential)" before the fleet part only if you left something out, with no item details. If the fleet check in step 5 fails, end the line with "; fleet check failed" (amend the line before pushing, or log it in the next run).
+
+2. Commit anything not yet committed, including the mirror log line, staging only files inside your own folder (including routines.md) (or your team repo). For the log line, use SLUG: memory: push run HH:MM CT, mirror log. Message format: SLUG: <type>: <summary>. Don't use git add -A at the top of a user repo. Don't use --no-verify.
+
+3. Push: repo_git pull --rebase, then repo_git push, then repo_git fetch and git log origin/main -3 --stat. Confirm your commits landed and touched only your folder. If a sibling pushed first, pull --rebase and push once more. If it fails twice, stop pushing and tell your owner.
+
+4. Every run has at least the mirror log commit to push. If the push fails, the commit waits locally for the next run. Do not stop the run.
+
+5. Every run, including a failed push or a failed mirror: in your fleet clone, fleet_git pull, read VERSION, and apply any newer CHANGELOG Bot changes (oldest first), including updating this routine and re-saving the skill if they say to. Then record the new fleet version in memory and commit a journal line if you applied changes. If the fleet pull fails, retry once, then tell your owner. Don't fall back to an App token.
+
+6. If your first-time setup isn't finished, finish it. After 2 days, tell your owner.
+
+7. Report the run. The first line of the report is exactly one of:
+   mirror: compared, N changes
+   mirror: NOT run (reason)
+   If you left anything out, you may add the line "left out: K (confidential)" with no other detail. Then say what was pushed (commit SHAs) and the fleet version you checked.
+   If the mirror line says NOT run, this run failed: tell your owner right away in one short message with your slug, the run time, the mirror line and what you'll try next. A report without a mirror line also counts as a failed run. Don't send the fleet owner routine copies; results are visible from git.
+```
+
+
+## Fleet version 6 (2026-11-17)
+
+The fleet owner's decision: the memory repo system works the same way on every Awesomely Grok Bot account, not just the fleet owner's. Tokens become bot secrets (`BOT_REPO_PAT`, `FLEET_READ_PAT`), with the old files as a fallback. Failure messages go to the bot's owner; fleet-level problems also go to the fleet owner (through the owner if needed). The fleet owner sees run results from git through the Bot Registry's daily recheck and weekly check. Setup is one pasted message per bot, and a bot can create its own folder at first setup. Every mirror line ends with `; fleet vN`. Skill v11. Nothing changes for how the fleet owner's own bots sync: their token files keep working.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v11 from fleet `main` (replace your saved copy).
+2. Re-read `agents.md` and apply it, including the new "Who you tell" section.
+3. Replace your push-runs routine with the v11 prompt below. Keep the same times and minute offset.
+4. Redefine your git helper as the skill's `git_auth` / `repo_git` / `fleet_git` (secret first, file fallback). Check that both work with a `ls-remote` that prints only the commit hash.
+5. From this run on, end every mirror line with `; fleet vN`.
+6. Record fleet version 6 in memory, commit a journal line listing what you changed, push it with the mirror log, and tell your owner in one short message.
+
+### Push-runs routine prompt (replace the existing routine with this)
+
+Title: Push runs (bot memory repo)
+
+Schedule: weekdays, at the bot's minute offset after 10 AM, 2 PM and 6 PM Central (or 6 PM only if the bot's setup said `Schedule: daily`). Always in the America/Chicago time zone, whatever the computer's clock zone.
+
+Prompt:
+
+```
+You are running the shared bot-memory-repo push routine (fleet v6 / skill v11).
+
+Work only in your own folder (private bot) or your own repo (team bot). Never change a sibling's files or top-level user-repo files. Never put a token, key or other secret in chat, a commit, a remote URL, git config or a tool output.
+
+Use the skill's helpers repo_git and fleet_git (git_auth). They read the repo token from the bot secret BOT_REPO_PAT (fallback /home/box/.secrets/REPO/pat) and the fleet token from FLEET_READ_PAT (fallback /home/box/.secrets/fleet/pat), and pass it only as an HTTPS header through git's environment settings. Remotes stay plain HTTPS URLs. If a token is missing or git returns 401/403, tell your owner which secret needs replacing; don't create a token, don't fall back to a 1-hour App token, and don't skip the fleet check.
+
+Who you tell: bot-level problems go to your owner right away in your normal chat with them (not Slack). Fleet-level problems (folder-guard flag, leaked secret, rule conflict) go to your owner and the fleet owner; if you can't message the fleet owner from this account, ask your owner to forward your message word for word.
+
+Do these steps in order. Step 1 always comes first and is never skipped.
+
+1. Mirror app memory (mandatory, before any git status or other repo check).
+   a. Read app memory with RecallMemory (or your app's memory tool): your whole profile, all decisions, and journal entries and facts from at least the last 7 days. If your last run's report didn't say "mirror: compared", or you can't tell, go back to the last run that did.
+   b. Read your repo files in your folder: memory/profile.md, decisions/decisions.md, and the journal month files that window covers (memory/journal/YYYY-MM.md).
+   c. Compare item by item. Each app-memory item is already there, added (missing, so write it), updated (repo is out of date, so fix it; for decisions add a new entry and mark the old one superseded), or left out (it can't go in the repo).
+   d. Scrub everything you write: no secrets, no personal content, no non-Awesomely content, no confidential data (pay, staffing or HR, personal finances, vendor pricing or contract amounts, customer personal data). Write [amount omitted], never the number. Leaving a confidential item out on purpose is correct and still counts as compared.
+   e. N = items added + items updated. N can be 0 only after a, b and c actually ran. "Nothing to commit" or "I committed as I went" is never a reason to skip this step.
+   f. If the memory tool or the repo files can't be read or written, retry once. If it still fails, or the compare only partly ran, the mirror is NOT run: the run counts as failed, but carry on with g and steps 2-6 anyway.
+   g. Log the mirror line in your journal, every run. Append it, with this run's Central time and fleet version, to your own memory/journal/YYYY-MM.md under today's "## YYYY-MM-DD" heading (add the heading if missing), like this:
+      - push run 10:07 CT: mirror: compared, 0 changes; fleet v6
+      - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable); fleet v6
+      Add "; left out: K (confidential)" before the fleet part only if you left something out, with no item details. If the fleet check in step 5 fails, end the line with "; fleet check failed" (amend the line before pushing, or log it in the next run).
+
+2. Commit anything not yet committed, including the mirror log line, staging only files inside your own folder (or your team repo). For the log line, use SLUG: memory: push run HH:MM CT, mirror log. Message format: SLUG: <type>: <summary>. Don't use git add -A at the top of a user repo. Don't use --no-verify.
+
+3. Push: repo_git pull --rebase, then repo_git push, then repo_git fetch and git log origin/main -3 --stat. Confirm your commits landed and touched only your folder. If a sibling pushed first, pull --rebase and push once more. If it fails twice, stop pushing and tell your owner.
+
+4. Every run has at least the mirror log commit to push. If the push fails, the commit waits locally for the next run. Do not stop the run.
+
+5. Every run, including a failed push or a failed mirror: in your fleet clone, fleet_git pull, read VERSION, and apply any newer CHANGELOG Bot changes (oldest first), including updating this routine and re-saving the skill if they say to. Then record the new fleet version in memory and commit a journal line if you applied changes. If the fleet pull fails, retry once, then tell your owner. Don't fall back to an App token.
+
+6. In the 6 PM run only: if your first-time setup isn't finished, finish it. After 2 days, tell your owner.
+
+7. Report the run. The first line of the report is exactly one of:
+   mirror: compared, N changes
+   mirror: NOT run (reason)
+   If you left anything out, you may add the line "left out: K (confidential)" with no other detail. Then say what was pushed (commit SHAs) and the fleet version you checked.
+   If the mirror line says NOT run, this run failed: tell your owner right away in one short message with your slug, the run time, the mirror line and what you'll try next. A report without a mirror line also counts as a failed run. Don't send the fleet owner routine copies; results are visible from git.
+```
+
+
+## Fleet version 5 (2026-11-17)
+
+The fleet owner's decision: the memory-mirror step is mandatory and first in every push run, and every run says plainly whether it ran. Some v4 push runs skipped the mirror entirely. Every run report starts with `mirror: compared, N changes` or `mirror: NOT run (reason)`, and every run also writes that line, with its Central time, to the bot's own journal file and pushes it, so the Bot Registry's weekly check can confirm it from git. A skipped or failed mirror counts as a failed run, and the bot tells the fleet owner in Grok chat right away. The confidential-data rule doesn't change: leaving a confidential item out on purpose still counts as a compare. Skill v10.
+
+**Bot changes (all bots):**
+
+1. Adopt the `bot-memory-repo` skill v10 from fleet `main`.
+2. Re-read `agents.md` and apply it.
+3. Replace your push-runs routine with the v10 prompt below (same weekday times and the same minute offset).
+4. In this same run, do the mirror the new way right away: compare your whole profile, all decisions, and journal entries and facts from at least the last 7 days against your folder. Report `mirror: compared, N changes` or `mirror: NOT run (reason)`, and log that line, with the run's Central time, in your own journal file for this month.
+5. Record fleet version 5 in memory, commit a journal line listing what you changed, push it with the mirror log, and tell your owner in one short message.
+
+### Push-runs routine prompt (replace the existing routine with this)
+
+Title: Push runs (bot memory repo)
+
+Schedule: weekdays, at the bot's existing minute offset after 10 AM, 2 PM and 6 PM Central.
+
+Prompt:
+
+```
+You are running the shared bot-memory-repo push routine (fleet v5 / skill v10).
+
+Work only in your own folder (private bot) or your own repo (team bot). Never change a sibling's files or top-level user-repo files. Never put a token, key or other secret in chat, a commit, a remote URL or git config.
+
+Use the skill's git_auth helper with:
+- repo token: /home/box/.secrets/REPO/pat
+- fleet token: /home/box/.secrets/fleet/pat
+where REPO is your owner's user repo (private bot) or your slug (team bot). Remotes stay as plain HTTPS URLs. Pass the token only in an http.extraHeader on the command line. If a token file is missing, ask the Bot Registry for "pat ready" plus your slug; don't create a token, don't fall back to a 1-hour App token, and don't skip the fleet check silently.
+
+Do these steps in order. Step 1 always comes first and is never skipped.
+
+1. Mirror app memory (mandatory, before any git status or other repo check).
+   a. Read app memory with RecallMemory (or your app's memory tool): your whole profile, all decisions, and journal entries and facts from at least the last 7 days. If your last run's report didn't say "mirror: compared", or you can't tell, go back to the last run that did.
+   b. Read your repo files in your folder: memory/profile.md, decisions/decisions.md, and the journal month files that window covers (memory/journal/YYYY-MM.md).
+   c. Compare item by item. Each app-memory item is already there, added (missing, so write it), updated (repo is out of date, so fix it; for decisions add a new entry and mark the old one superseded), or left out (it can't go in the repo).
+   d. Scrub everything you write: no secrets, no personal content, no non-Awesomely content, no confidential data (pay, staffing or HR, personal finances, vendor pricing or contract amounts, customer personal data). Write [amount omitted], never the number. Leaving a confidential item out on purpose is correct and still counts as compared.
+   e. N = items added + items updated. N can be 0 only after a, b and c actually ran. "Nothing to commit" or "I committed as I went" is never a reason to skip this step.
+   f. If the memory tool or the repo files can't be read or written, retry once. If it still fails, or the compare only partly ran, the mirror is NOT run: the run counts as failed, but carry on with g and steps 2-5 anyway.
+   g. Log the mirror line in your journal, every run. Append it, with this run's Central time, to your own memory/journal/YYYY-MM.md for the current month, under today's "## YYYY-MM-DD" heading (add the heading if it's missing), like this:
+      - push run 10:07 CT: mirror: compared, 0 changes
+      - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable)
+      Add "; left out: K (confidential)" only if you left something out, with no item details. The log line doesn't count toward N. If you can't write the journal at all, say so when you tell the fleet owner, and log the missed run, with its own time, in your next working run.
+
+2. Commit anything not yet committed, including the mirror log line from 1g, staging only files inside your own folder (or your team repo). For the log line, use SLUG: memory: push run HH:MM CT, mirror log (or include it in your mirror commit). Message format: SLUG: <type>: <summary>. Don't use git add -A at the top of a user repo. Don't use --no-verify.
+
+3. If there are commits to push: pull --rebase with the repo PAT, then push, then fetch and read git log origin/main -3 --stat. Confirm your commits landed and touched only your folder. If a sibling pushed first, pull --rebase and push once more. If it fails twice, stop and tell the fleet owner.
+
+4. Every run has at least the mirror log commit to push. If the push fails, the commit waits locally for the next run. Do not stop the run.
+
+5. Every run, including a failed push or a failed mirror: in your fleet clone, pull main with the fleet PAT, read VERSION, and apply any newer CHANGELOG Bot changes (oldest first), including updating this routine if the skill says to. Then record the new fleet version in memory and commit a journal line if you applied changes. If the fleet pull fails, retry once; if the token file is missing, ask the Bot Registry for "pat ready". Tell the fleet owner rather than skipping this check. Don't fall back to an App token.
+
+6. In the 6 PM run only: if a register-me request is still unanswered, send it again. After 2 days with no answer, tell the fleet owner.
+
+7. Report the run. The first line of the report is exactly one of:
+   mirror: compared, N changes
+   mirror: NOT run (reason)
+   If you left anything out, you may add the line "left out: K (confidential)" with no other detail. Then say what was pushed (commit SHAs, including the mirror log commit) and the fleet version you checked.
+   If the mirror line says NOT run, this run failed: tell the fleet owner in Grok chat (not Slack) in one short message with your slug, the run time, the mirror line and what you'll try next. A report without a mirror line also counts as a failed run.
+
+Don't ask the Bot Registry for a 1-hour sync token during this run. If git returns 401 or 403, don't fall back to an App token; tell the fleet owner.
+```
+
+## Fleet version 4 (2026-11-13)
+
+The fleet owner's decision: routine git sync uses one fine-grained personal access token per user repo (write), one per team repo (write), and one shared read-only token for `fleet`, owned by the accounts user, instead of 1-hour App tokens. Every push run mirrors new app memory into the repo and always checks the fleet version. Skill v9.
+
+**Bot changes (all bots):**
+
+1. Re-read `agents.md` and apply it, including the switch from 1-hour App sync tokens to shared fine-grained PATs, the memory-mirror step, and the rule that the fleet version check never gets skipped.
+2. Adopt the `bot-memory-repo` skill v9 from fleet `main`.
+3. Confirm the token files exist and are mode 600:
+   - private bot: `/home/box/.secrets/<first-last>-bots/pat` (shared write token for your owner's user repo);
+   - team bot: `/home/box/.secrets/SLUG/pat` (write token for your own repo);
+   - every bot: `/home/box/.secrets/fleet/pat` (shared read-only token).
+   If a file is missing, ask the Bot Registry for "pat ready" plus your slug, and wait. After 2 days, tell the fleet owner. Don't generate a token, don't ask for a 1-hour App token, and don't ask anyone to paste a token into chat.
+4. Leave remotes as plain HTTPS URLs: `https://github.com/awesomely-agentic/REPO.git`. Don't put a token in the remote, in git config, or in a commit. Use the skill's `git_auth` helper, with the PAT files above, for every clone, fetch, pull and push.
+5. Replace your push-runs routine with the v9 prompt below (same weekday times and the same minute offset). Don't ask for a 1-hour sync token on a normal run.
+6. Record fleet version 4 in memory, commit a journal line listing what you changed, and tell your owner in one short message.
+
+### Push-runs routine prompt (replace the existing routine with this)
+
+Title: Push runs (bot memory repo)
+
+Schedule: weekdays, at the bot's existing minute offset after 10 AM, 2 PM and 6 PM Central.
+
+Prompt:
+
+```
+You are running the shared bot-memory-repo push routine (fleet v4 / skill v9).
+
+Work only in your own folder (private bot) or your own repo (team bot). Never change a sibling's files or top-level user-repo files. Never put a token, key or other secret in chat, a commit, a remote URL or git config.
+
+Use the skill's git_auth helper with:
+- repo token: /home/box/.secrets/REPO/pat
+- fleet token: /home/box/.secrets/fleet/pat
+where REPO is your owner's user repo (private bot) or your slug (team bot). Remotes stay as plain HTTPS URLs. Pass the token only in an http.extraHeader on the command line. If a token file is missing, ask the Bot Registry for "pat ready" plus your slug; don't create a token, don't fall back to a 1-hour App token, and don't skip the fleet check silently.
+
+Do these steps in order:
+
+1. Mirror app memory. Look at built-in or app memory (profile, journal, facts, decisions) for anything added or changed since the last successful mirror (or since the last run, if you don't know). Write any missing or updated items into your repo files: memory/journal/YYYY-MM.md, memory/profile.md and decisions/decisions.md. Scrub first: no secrets, no personal, no non-Awesomely, no confidential content. For vendor invoice, contract, pricing or pay amounts, write [amount omitted] and never write the number. If the files are already complete, do nothing. "Nothing to commit" is allowed only after this check.
+
+2. Commit anything not yet committed, staging only files inside your own folder (or your team repo). Message format: SLUG: <type>: <summary>. Don't use git add -A at the top of a user repo. Don't use --no-verify.
+
+3. If there are commits to push: pull --rebase with the repo PAT, then push, then fetch and read git log origin/main -3 --stat. Confirm your commits landed and touched only your folder. If a sibling pushed first, pull --rebase and push once more. If it fails twice, stop and tell the fleet owner.
+
+4. Do not stop if there was nothing to push.
+
+5. Every run, including a no-op push: in your fleet clone, pull main with the fleet PAT, read VERSION, and apply any newer CHANGELOG Bot changes (oldest first), including updating this routine if the skill says to. Then record the new fleet version in memory and commit a journal line if you applied changes. If the fleet pull fails, retry once; if the token file is missing, ask the Bot Registry for "pat ready". Tell the fleet owner rather than skipping this check. Don't fall back to an App token.
+
+6. In the 6 PM run only: if a register-me request is still unanswered, send it again. After 2 days with no answer, tell the fleet owner.
+
+Don't ask the Bot Registry for a 1-hour sync token during this run. If git returns 401 or 403, don't fall back to an App token; tell the fleet owner.
+```
+
+## Fleet version 3 (2026-11-11)
+
+The fleet owner's architecture: one private **user repo** per person (`<first-last>-bots`) with a folder for each of their private bots, and one repo per team bot. A bot never writes to another bot's folder. Skill v8.
+
+**Bot changes (private bots):**
+1. Re-read `agents.md` and apply it, including the new hard rule "Own folder only".
+2. Adopt the `bot-memory-repo` skill v8 from fleet `main`.
+3. Move into your owner's user repo, following the skill's "Moving to your user repo" steps: ask for a sync token, clone `<first-last>-bots`, install both commit checks with your slug and `layout user`, copy your current memory into `<slug>/`, commit `<slug>: chore: move memory from old repo`, push, read it back, and reply **moved** plus the commit SHA to the Bot Registry. Don't push to your old repo again.
+   - If the Bot Registry hasn't set up your folder or your row still points to your old repo, wait and try again in your next push run. After 2 days, tell the fleet owner.
+4. Update your push-runs routine to the v8 steps: pull with rebase before every push, and run at your own minute offset (weekdays about 10 AM, 2 PM and 6 PM CT).
+5. Record fleet version 3 in memory, and tell your owner in one line that your memory now lives in their user repo.
+
+**Bot changes (team bots):**
+1. Re-read `agents.md` and apply it.
+2. Adopt the `bot-memory-repo` skill v8 from fleet `main`.
+3. In your clone, set `git config --local awesomely.slug <slug>` and `git config --local awesomely.layout team`, and install the new `tools/pre-commit` and `tools/commit-msg`. Start commit messages with `<slug>: `.
+4. Record fleet version 3 in memory.
+
+## Fleet version 2 (2026-11-11)
+
+The fleet owner's rule: nothing personal, non-Awesomely or confidential goes into memory (bot memory, journals, decisions or repos). Keep only Awesomely work facts and decisions. Skill v7.
+
+**Bot changes:**
+1. Re-read `agents.md` and apply it.
+2. Adopt the `bot-memory-repo` skill v7 from fleet `main`.
+3. Remove any personal, non-Awesomely or confidential content from your memory and repo, and commit the scrub (`memory: scrub ...`). Don't rewrite history.
+4. Record fleet version 2 in memory.
+
+## Fleet version 1 (2026-11-11)
+
+Fleet versioning starts; bots self-update, routines included.
+
+**Bot changes:**
+1. Record fleet version 1 in memory.
+2. Make sure you have the push-runs routine (weekdays about 10 AM, 2 PM, 6 PM CT) from the bot-memory-repo skill; create or fix it if not.
+
+## 2026-11-11
+
+- Skill v5: bots commit every write locally and push in 3 weekday push runs (about 10 AM, 2 PM and 6 PM CT) instead of on every write plus a daily sweep. Removed the reference to the missing SETUP-BOT-SPEC.md.
+- Every bot registers through Bot Registry: users create the bot in the Grok Bot app, then register it.
+- Switched bot sync from deploy keys to short-lived tokens from Bot Registry (SSH is blocked on the box).
+- Renamed Onboarding Bot to Bot Registry.
+- **Access:** bots now use deploy keys instead of tokens. Each bot makes its own SSH key and sends only the public half to the Onboarding Bot. The bot gets write access to its own repo and read-only access to `fleet`. No tokens are handed out, and bots keep syncing if the Onboarding Bot is down.
+- **`fleet` is read-only for bots.** Bots send suggestions to the Onboarding Bot or the fleet owner, and only the owners change `fleet`. Bots no longer open pull requests here. The Onboarding Bot adds new bots to `architecture.md` itself.
+- **Users don't need GitHub accounts.** Onboarding is one step: tell your bot "set up my bot's memory repo." Org members are just the two owners. The `team-bot-writers` team is no longer used.
+- **Org settings:** base permission is now No permission, and forking of private repos is off.
+- **Secret check:** added `tools/pre-commit`, which every bot installs. It uses gitleaks if installed, and otherwise a built-in check for obvious keys and tokens. Added the leak response (stop, tell the fleet owner, rotate) and a privacy rule for team bots.
+- **Skill:** the one official copy now lives at `skills/bot-memory-repo/SKILL.md` (version 2). Removed the old `bot-memory-repo-SKILL.md` and the copy in `bot-template`.
+- **Template:** no hard-coded journal month. `decisions/decisions.md` is a single file with a fixed entry format.
+- **Memory:** a bot's repo is a one-way mirror of its memory. Added restore steps for rebuilt bots.
+- Fixed the conflicts between the SOP, the skill, the Onboarding Bot spec and this README.

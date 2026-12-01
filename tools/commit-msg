@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Awesomely bot commit-msg check: message must be "<slug>: <type>: <summary>".
+# Install next to tools/pre-commit (see the bot-memory-repo skill). Reads the slug
+# from this clone's local config (awesomely.slug), never from the commit.
+set -u
+slug=$(git config --local --get awesomely.slug || true)
+[ -n "$slug" ] || { echo "commit-msg: BLOCKED. awesomely.slug is not set in this clone's local config." >&2; exit 1; }
+first=$(head -n1 "$1")
+if ! printf '%s\n' "$first" | grep -q -E "^$slug: (memory|decision|skill|chore): .+"; then
+  echo "commit-msg: BLOCKED. Start the message with \"$slug: <type>: \", where type is memory, decision, skill or chore." >&2
+  echo "commit-msg: Never bypass this check (no --no-verify)." >&2
+  exit 1
+fi
+exit 0

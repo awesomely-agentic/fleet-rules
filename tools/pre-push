@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Awesomely bot pre-push check (fleet v11): push only to your own repo's main,
+# never to fleet, user-template or bot-template, never a force-push, never a branch.
+# Install in BOTH of your clones (see the bot-memory-repo skill):
+#   your repo clone:  cp <fleet clone>/tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+#                     git config --local awesomely.repo REPO     # e.g. <first-last>-bots
+#   your fleet clone: cp tools/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+#                     (leave awesomely.repo unset there, so every push from it is blocked)
+# The setting lives in .git/config, which is never committed. Since fleet v11 the
+# shared write code can reach every repo in the org; this check keeps a mistake local.
+# It never prints a token.
+
+set -u
+
+fail() {
+  echo "pre-push: BLOCKED. $1" >&2
+  echo "pre-push: Never bypass this check (no --no-verify)." >&2
+  exit 1
+}
+
+url="${2:-}"
+repo=$(git config --local --get awesomely.repo || true)
+
+[ -n "$repo" ] || fail "awesomely.repo isn't set in this clone's local config, so nothing may be pushed from this clone (your fleet clone is read-only)."
+case "$repo" in
+  *[!a-z0-9-]*) fail "awesomely.repo is not a valid repo name." ;;
+  fleet|user-template|bot-template) fail "Bots never push to $repo. Only the fleet owner (or the maintainer bot, when the fleet owner asks) changes it." ;;
+esac
+
+norm="${url%/}"; norm="${norm%.git}"
+[ "$norm" = "https://github.com/awesomely-agentic/$repo" ] \
+  || fail "You may push only to https://github.com/awesomely-agentic/$repo.git, not to $url."
+
+while read -r lref lsha rref rsha; do
+  [ -n "${lref:-}" ] || continue
+  [ "$rref" = "refs/heads/main" ] || fail "Push only to main (this push targets $rref)."
+  case "$lsha" in *[!0]*) ;; *) fail "Never delete a branch." ;; esac
+  case "$rsha" in
+    *[!0]*)
+      git cat-file -e "$rsha^{commit}" 2>/dev/null \
+        || fail "main on GitHub has commits you don't have. Run repo_git pull --rebase, then push again."
+      git merge-base --is-ancestor "$rsha" "$lsha" \
+        || fail "This push would rewrite main's history (a force-push). Run repo_git pull --rebase instead."
+      ;;
+  esac
+done
+exit 0

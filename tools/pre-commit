@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Awesomely bot pre-commit check: own-folder check, .github/ block, then secret scan.
+# Install in your own clone (see the bot-memory-repo skill):
+#   cp <your fleet clone>/tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#   cp <your fleet clone>/tools/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+#   git config --local awesomely.slug SLUG
+#   git config --local awesomely.layout user    # "user" for a user repo, "team" for a team bot repo
+# Those settings live in .git/config, which is never committed, so nothing in a
+# commit can change them. If they're missing, every commit is blocked.
+# It never prints a secret itself, only the file and line.
+
+set -u
+
+fail() {
+  echo "pre-commit: BLOCKED. $1" >&2
+  echo "pre-commit: Fix it and commit again. Never bypass this check (no --no-verify)." >&2
+  exit 1
+}
+
+# 1. Who am I? Read only from this clone's local config.
+slug=$(git config --local --get awesomely.slug || true)
+layout=$(git config --local --get awesomely.layout || true)
+case "$slug" in
+  ''|*[!a-z0-9-]*) fail "awesomely.slug is not set (or not a valid slug) in this clone's local config." ;;
+esac
+case "$layout" in
+  user|team) ;;
+  *) fail "awesomely.layout must be 'user' or 'team' in this clone's local config." ;;
+esac
+
+# 2. The author must be this bot.
+author_email=$(git var GIT_AUTHOR_IDENT | sed -E 's/.*<([^>]*)>.*/\1/')
+[ "$author_email" = "$slug@bots.awesomely.invalid" ] \
+  || fail "Author email must be $slug@bots.awesomely.invalid (set it with git config --local user.email)."
+
+# 3. Own-folder check (user repos): every staged path, including the old path of
+#    a rename and any deleted file, must be inside "$slug/".
+if [ "$layout" = "user" ]; then
+  outside=$(git diff --cached --name-only --no-renames --diff-filter=ACDMRTUXB \
+    | grep -v -E "^$slug/" || true)
+  if [ -n "$outside" ]; then
+    fail "You may only change files inside $slug/. Unstage these: $(echo $outside)"
+  fi
+fi
+
+# 3b. Never touch .github/ (any layout).
+gh=$(git diff --cached --name-only --no-renames --diff-filter=ACDMRTUXB | grep -E '^\.github/' || true)
+if [ -n "$gh" ]; then
+  fail "Bots never edit, create or delete anything under .github/. Unstage these: $(echo $gh)"
+fi
+
+# 4. Secret scan.
+
+bad_files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E -i \
+  '(^|/)(id_rsa|id_dsa|id_ecdsa|id_ed25519)$|\.(pem|key|p12|pfx)$|(^|/)\.env(\..+)?$|(^|/)\.git-credentials$|(^|/)\.netrc$')
+if [ -n "$bad_files" ]; then
+  fail "Secret-type files must never be committed (take them out and note the omission in general terms): $(echo $bad_files)"
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --redact --no-banner >&2 \
+      || fail "gitleaks found a likely secret (see the redacted report above)."
+  else
+    gitleaks protect --staged --redact --no-banner >&2 \
+      || fail "gitleaks found a likely secret (see the redacted report above)."
+  fi
+  exit 0
+fi
+
+# Fallback when gitleaks isn't installed: look for obvious tokens and keys in added lines.
+added=$(git diff --cached -U0 --no-color --diff-filter=ACMR | awk '
+  /^\+\+\+ / { f = substr($0, 7); sub(/\t$/, "", f); next }
+  /^@@/      { split($3, a, ","); n = substr(a[1], 2) + 0; next }
+  /^\+/      { print f "\t" n "\t" substr($0, 2); n++; next }
+')
+
+hits=$(printf '%s\n' "$added" | grep -E \
+  -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+  -e 'AKIA[0-9A-Z]{16}' \
+  -e 'gh[pousr]_[A-Za-z0-9]{30,}' \
+  -e 'github_pat_[A-Za-z0-9_]{30,}' \
+  -e 'glpat-[A-Za-z0-9_-]{20,}' \
+  -e 'xox[abposr]-[A-Za-z0-9-]{10,}' \
+  -e '(sk|rk)_live_[0-9A-Za-z]{16,}' \
+  -e 'sk-[A-Za-z0-9_-]{20,}' \
+  -e 'xai-[A-Za-z0-9]{20,}' \
+  -e 'AIza[0-9A-Za-z_-]{35}' \
+  -e 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.' \
+  -e 'https?://[^/ :@]+:[^/ @]+@' \
+  | cut -f1,2 | tr '\t' ':')
+
+generic=$(printf '%s\n' "$added" | grep -E -i \
+  -e '(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"']?[^[:space:]"'"'"']{12,}' \
+  | cut -f1,2 | tr '\t' ':')
+
+found=$(printf '%s\n%s\n' "$hits" "$generic" | sed '/^$/d')
+if [ -n "$found" ]; then
+  fail "Possible secret at (file:line): $(echo $found). Take it out and note the omission in general terms."
+fi
+
+exit 0
