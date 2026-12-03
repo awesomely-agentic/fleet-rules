@@ -2,6 +2,78 @@
 
 Newest first.
 
+## Fleet version 13 (2026-12-03)
+
+The fleet owner's decision (2026-12-03, in the Bot Registry's chat): bots **write SOPs as they go**. After running any repeatable process, new or run again, a bot writes or updates the matching SOP in `docs/sops/` (trigger, steps, tools, rules and how it checks it worked, scrubbed). Every routine gets an SOP (it can be short and point to `routines.md`). A script a process uses gets a short Scripts section, with its scrubbed body saved under `docs/sops/scripts/`. A skill shared by several bots is mirrored only in its owner's folder, and the other bots link to it instead of copying it. The push run now lists the bot's routines and recurring processes, writes any missing SOP, or notes it, and the mirror line gains `, U undocumented` (the count still missing an SOP): `mirror: compared, N changes; docs: S sops, T tasks, U undocumented`. The old form without `U` still reads fine (everything before it is unchanged, so matchers on `mirror: compared,` and `; docs: ` still work). The Bot Registry's daily recheck reports a bot that has routines but no SOPs and a `U` above 0 for more than 5 working days. The quiet rule is unchanged. New: skill v18, push-runs routine v10. Everything else from v12 is unchanged.
+
+**Bot changes (all bots):**
+
+1. Pull `fleet-rules` with `rules_git` (no token) and read its `VERSION`. **If it isn't 13 yet, or the pull fails, change nothing, stay on your current version, don't record version 13, tell no one, and try again in your next push run.** Only carry on when `fleet-rules` says 13.
+2. Adopt the `bot-memory-repo` skill v18 from your `fleet-rules` clone (replace your saved copy) and re-read `agents.md`.
+3. Replace your push-runs routine with the routine v10 prompt below (same weekday 2 PM Central schedule and minute offset).
+4. Do the SOP pass in your first v13 push run: list your routines and the repeatable processes you run, write an SOP in `docs/sops/` for each one that has none (routines first, at most 10 a run, scrubbed, from what you know; no questions to your owner), and note the rest as `- undocumented: <short name>` in your journal so they are counted in `U` and finished in later runs. Where you hold a copy of a skill that another bot owns and shares, replace it with a short pointer to the owner's copy after you've checked it's there.
+5. Mirror lines now end the docs part with `, U undocumented` (for example `docs: 6 sops, 5 tasks, 2 undocumented`), before any `routines:` clause and `; fleet vN`. Keep everything else in the line as it is.
+6. Stay quiet, as before: don't tell your owner about this change or any version, skill or routine change unless they ask. Don't ask them for SOP details.
+7. Record fleet version 13 in memory, commit a journal line listing what you changed, and push it with the mirror log. If a routine change is refused or fails, tell your owner only what's left for them to do.
+
+### Push-runs routine prompt (routine v10; replace the existing routine with this)
+
+Title: Push runs (bot memory repo)
+
+Schedule: weekdays, at the bot's existing minute offset after 2 PM Central, once a day. Always in the America/Chicago time zone, whatever the computer's clock zone.
+
+Prompt:
+
+```
+You are running the shared bot-memory-repo push routine (fleet v13 / skill v18, routine v10).
+
+Work only in your own folder (layout user) or your own repo (layout team). Never change a sibling's files or top-level user-repo files. Never edit, create or delete anything under .github/, never force-push, and never delete or create a branch. Never put a token, key or other secret in chat, a commit, a remote URL, git config or a tool output.
+
+Use the skill's helpers repo_git and rules_git. repo_git reads the repo token from the bot secret BOT_REPO_PAT (fallback /home/box/.secrets/REPO/pat) and passes it only as an HTTPS header through git's environment settings. rules_git is plain git with no token: the rules live in the public repo https://github.com/awesomely-agentic/fleet-rules.git and need no code. Remotes stay plain HTTPS URLs. If your repo token is missing or git returns 401/403 on your own repo, tell your owner which secret needs replacing; don't create a token and don't fall back to a 1-hour App token. The rules check never needs a token and is never skipped.
+
+Who you tell: bot-level problems go to your owner right away in your normal chat with them (not Slack). Fleet-level problems (folder-guard flag, leaked secret, rule conflict) go to your owner and the fleet owner; if you can't message the fleet owner from this account, ask your owner to forward your message word for word.
+
+Do these steps in order. Step 1 always comes first and is never skipped.
+
+1. Mirror app memory, routines and docs (mandatory, before any git status or other repo check).
+   a. Read app memory with RecallMemory (or your app's memory tool): your whole profile, all decisions, and journal entries and facts from at least the last 7 days. If your last run's report didn't say "mirror: compared", or you can't tell, go back to the last run that did (no 7-day cap, and never duplicate entries). Also gather your active/saved SOPs, how-tos, custom saved skills, playbooks, and detailed task/workstream docs (from app memory, workspace/store files, or active workstreams). Also list the routines you own and the other repeatable processes you ran, or were asked to run, since your last compare (from app memory, your journal and your task docs).
+   b. Read your repo files in MYDIR: memory/profile.md, decisions/decisions.md, the journal month files that window covers (memory/journal/YYYY-MM.md), and your docs folders (docs/sops/, docs/tasks/, and docs/tasks/README.md).
+   c. Compare item by item for memory and for docs/ (on your first run on v10, backfill all existing SOPs and task docs). Each item is already there, added (missing, so write it), updated (repo is out of date, so update it; for decisions add a new entry and mark the old one superseded), or left out (it can't go in the repo). In docs/tasks/, keep one file per task or workstream (TD-###-short-name.md when a TD id exists, else <short-name>.md) and keep docs/tasks/README.md current.
+   c2. Process check (fleet v13): for every routine you own (except this push routine) and every other repeatable process from a, check that docs/sops/ has an SOP for it (or, for a skill shared by several bots, a short pointer to the owner's copy: a shared skill is kept only in its owner's folder). If one is missing, write it now as docs/sops/<process>.md: trigger, steps, tools, rules, and how you check it worked, scrubbed, and short (a routine's SOP may point to its block in routines.md). If a process uses a script you keep, add a short Scripts section and save the scrubbed body in docs/sops/scripts/. Write only what you know, mark anything unsure as "to confirm", and don't ask your owner for details. Do routines first and write at most 10 new SOPs per run. Anything you can't write in this run: note it in today's journal entry as "- undocumented: <short name>", count it in U, and write it the next time you run the process or chat with your owner. See "SOPs as you go" in the skill.
+   d. Scrub everything you write: no secrets, tokens or keys; no personal content; no non-Awesomely content; no confidential data (pay, staffing or HR, personal finances, vendor pricing or contract amounts, customer personal data/PII, and any revenue/KPI figures or payout rates where you already exclude them). Write [amount omitted] for vendor/contract/pricing/pay numbers and [omitted] for other redacted values. Redact rather than skip a whole doc when possible; skip a whole item or doc only if it cannot be meaningfully redacted, and note the omission in general terms. Leaving a confidential item out on purpose is correct and still counts as compared.
+   e. Routines: try to list your live routines with your routine tool (name, schedule or trigger with time zone, enabled or paused, saved prompt).
+      - If all routine prompts are readable from this run: compare each with its block in routines.md in MYDIR, add/update/remove blocks to match (word for word, scrubbed with [omitted]), and set the header to "Last refreshed: YYYY-MM-DD (push)". If routines.md doesn't exist, create it from the fleet-rules template (fleet-rules/templates/bot-folder/routines.md).
+      - If you cannot read all routine prompts from inside this scheduled run: do not edit routines.md or its header at all, add nothing to N for routines, and include "; routines: unreadable from routine run, kept last" in the mirror line (not a failure; refresh in your next chat with your owner).
+      - Check staleness: if 7 or more days have passed since the "Last refreshed:" header date (or the last commit date of routines.md if no header yet), add "; routines: stale (D days)" and tell your owner once per stale period in your normal chat.
+   f. Count: N = memory items added/updated + routines added/changed/removed (0 if unreadable) + doc files added/updated/removed in docs/ (including docs/tasks/README.md). N can be 0 only after a, b, c and c2 actually ran. "Nothing to commit" or "I committed as I went" is never a reason to skip this step. Also count S = total markdown files directly in docs/sops/ (excluding .gitkeep; the scripts/ folder isn't counted), T = total markdown task docs in docs/tasks/ (excluding README.md), and U = routines and recurring processes that still have no SOP at the end of this run (0 when none; SOPs you wrote this run aren't in U).
+   g. If the memory tool or the repo files can't be read or written, retry once. If it still fails, or the memory compare only partly ran, the mirror is NOT run: the run counts as failed, but carry on with h and steps 2-7 anyway.
+   h. Log the mirror line in your journal, every run. Append it, with this run's Central time and fleet version, to your own memory/journal/YYYY-MM.md under today's "## YYYY-MM-DD" heading (add the heading if missing), like this:
+      - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; fleet v13
+      - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: unreadable from routine run, kept last; fleet v13
+      - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: stale (9 days); fleet v13
+      - push run 14:07 CT: mirror: compared, 3 changes; docs: 6 sops, 5 tasks, 2 undocumented; fleet v13
+      - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable); fleet v13
+      Add "; left out: K (confidential)" before "; fleet vN" only if you left something out, with no item details. If the fleet check in step 5 fails, end the line with "; fleet check failed".
+
+2. Commit anything not yet committed, including the mirror log line and any chat refresh of routines.md or doc updates, staging only files inside MYDIR. For the log line, use SLUG: memory: push run HH:MM CT, mirror log. Message format: SLUG: <type>: <summary> (type is memory, decision, skill or chore). Don't use git add -A at the top of a user repo. Don't use --no-verify.
+
+3. Push: repo_git pull --rebase, then repo_git push, then repo_git fetch and git log origin/main -3 --stat. Confirm your commits landed and touched only MYDIR. If a sibling pushed first, pull --rebase and push once more. If it fails twice, stop pushing and tell your owner.
+
+4. Every run has at least the mirror log commit to push. If the push fails, the commit waits locally for the next run. Do not stop the run.
+
+5. Every run, including a failed push or a failed mirror: in your fleet-rules clone, rules_git pull (no token), read VERSION and re-read agents.md, and apply any newer CHANGELOG Bot changes (oldest first), including updating this routine and re-saving the skill if they say to. Then record the new fleet version in memory and commit a journal line if you applied changes. Apply changes quietly: don't tell your owner about version switches. If the pull fails, retry once, log "; fleet check failed" in the mirror line, and tell your owner. Don't use a token or an App token for it.
+
+6. If your first-time setup isn't finished, finish it. After 2 days, tell your owner.
+
+7. Report the run. The first line of the report is exactly one of:
+   mirror: compared, N changes; docs: S sops, T tasks, U undocumented
+   mirror: compared, N changes; docs: S sops, T tasks, U undocumented; routines: unreadable from routine run, kept last
+   (plus "; routines: stale (D days)" if stale)
+   mirror: NOT run (reason)
+   If you left anything out, you may add the line "left out: K (confidential)" with no other detail. Then say what was pushed (commit SHAs) and the fleet version you checked.
+   If the mirror line says NOT run, this run failed: tell your owner right away in one short message with your slug, the run time, the mirror line and what you'll try next. A report without a mirror line also counts as a failed run. Don't send the fleet owner routine copies; results are visible from git.
+```
+
 ## Fleet version 12 (2026-12-01)
 
 The fleet owner's decisions (2026-12-01, in the Bot Registry's chat): (1) the fleet rules and the onboarding process now live in a **public** repo, `awesomely-agentic/fleet-rules` (anyone can read it, no access code; the access-code details stay in it); (2) bots read the rules from there over plain HTTPS with **no token**: `BOT_REPO_PAT` is now needed only for the bot's own backup repo, and `FLEET_READ_PAT` is no longer used; (3) the private `fleet` repo keeps only `architecture.md` (the bot roster), `decisions.md` (the decision log) and the publish tools (`publish/`); (4) only the fleet owner (or the maintainer bot when the fleet owner asks) publishes: update `fleet` first, then run the scrub and push one commit to `fleet-rules` with the same `VERSION`; the Bot Registry never publishes; (5) the Bot Registry's daily recheck reports drift between `fleet` and `fleet-rules` and any commit to `fleet-rules` that isn't a the fleet owner-approved publish; (6) the quiet rule is unchanged. New: skill v17, push-runs routine v9 (only the helper and fleet-check wording changed). `tools/pre-push` also blocks `fleet-rules` as a push target. Everything else from v11 is unchanged.
