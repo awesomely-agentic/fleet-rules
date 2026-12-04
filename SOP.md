@@ -80,7 +80,7 @@ Weekly new-bot check for <First Last> (awesomely-agentic/<first-last>-bots). Thi
 The person pastes this into each bot, filling in the lines. (Older versions of this message had a `Schedule:` line. Bots that get one just ignore it: every bot pushes once a day.)
 
 ```
-Fleet setup: please back up your memory to Awesomely's GitHub, following the bot-memory-repo skill v19 in the public repo awesomely-agentic/fleet-rules (skills/bot-memory-repo/SKILL.md). Anyone can read it, so you need no code for that.
+Fleet setup: please back up your memory to Awesomely's GitHub, following the bot-memory-repo skill v20 in the public repo awesomely-agentic/fleet-rules (skills/bot-memory-repo/SKILL.md). Anyone can read it, so you need no code for that.
 
 Bot name: <bot's name>
 Slug: <bot-name-in-lowercase-with-hyphens>
@@ -159,7 +159,7 @@ Bots never write to `fleet`, `fleet-rules`, `user-template` or `bot-template`, e
 
 When the fleet owner changes a core principle or instruction, the fleet version in `VERSION` goes up by 1, and `CHANGELOG.md` gets a `## Fleet version N (date)` entry with a **Bot changes** list. That list is the exact actions every bot must take, for example "update your push-runs routine to run at 2 PM CT only" or "add routine X with this prompt."
 
-Only the fleet owner (or the maintainer bot, when the fleet owner asks) edits `fleet-rules`, so bots can trust it. Bots keep themselves current automatically: in every push run they read `VERSION` and apply any new Bot changes themselves, including their own routines, with no owner OK (see the skill). They do it **quietly**: no message to their owner about version switches, skill or routine bumps, or the Bot Registry's rollout messages, unless someone asks. Their journal and mirror lines still record it.
+Only the fleet owner (or the maintainer bot, when the fleet owner asks) edits `fleet-rules`, so bots can trust it. Bots keep themselves current automatically: in every push run they read `VERSION` and apply any new Bot changes themselves, including their own routines, with no owner OK (see the skill). They do it **quietly**: no message to their owner about version switches, skill or routine bumps, or the Bot Registry's rollout messages, unless someone asks. Their journal and mirror lines still record it. A bot records a new version only once its push routine and skill copy are really saved and read back; until then its mirror line keeps the old version and adds `; fleet apply pending (routine)`, `(skill)` or `(routine, skill)`, and it finishes the step at its next chat with its owner (`fleet vN applied`).
 
 ## When something goes wrong
 
