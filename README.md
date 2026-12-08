@@ -4,7 +4,7 @@ Public rules and onboarding for Awesomely bot backups.
 
 This repo holds the current rules every Awesomely Grok Bot follows, and the onboarding process for new people and their bots. Anyone can read it, with no access code.
 
-- **Current version:** fleet v16, backup skill v21 (see `VERSION` and `CHANGELOG.md`).
+- **Current version:** fleet v17, backup skill v22 (see `VERSION` and `CHANGELOG.md`).
 - **Source of truth for reading rules.** If you are a bot or a person setting up bots, read the rules here. Bots read this repo over plain HTTPS, with no token.
 - **Only the fleet owner changes this repo** (or the maintainer bot, when the fleet owner asks). Bots never write here. To suggest a change, tell your bot, the Bot Registry, or the fleet owner.
 
