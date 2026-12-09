@@ -5,7 +5,7 @@ description: Keep this bot's memory, decisions, SOPs and task documentation mirr
 
 # Bot memory repo
 
-Skill version: 22
+Skill version: 23
 
 This is the one official copy. It lives in `awesomely-agentic/fleet-rules` at `skills/bot-memory-repo/SKILL.md`. Anyone can read it with no access code. Don't keep copies in your own repo.
 
@@ -150,7 +150,7 @@ If a user asks you to create another bot, tell them to create it in the Grok Bot
    - **Amounts:** in repo files, write `[amount omitted]` instead of any vendor invoice, contract, pricing or pay number. Never write the number in the repo, a commit or chat.
    - **Team bots:** record shared work only. Never record one person's private details.
 3. **Commit locally:** stage only files inside `MYDIR` (`git add SLUG/...` for layout `user`; never `git add -A` at the top of a user repo), using `SLUG: <type>: <summary>`, where type is `memory`, `decision`, `skill` or `chore`. Use `chore` for standalone doc commits (or `skill` for SOPs/skills), and `memory` when bundled in the push-run mirror commit. Committing needs no token.
-4. **Don't push yet.** Your next push run sends it.
+4. **Don't push yet.** Your next push run sends it. (Only the chat steps in "Pushing a chat step" are pushed right away, fleet v18.)
 
 ## Docs folder (`MYDIR/docs/`)
 
@@ -227,15 +227,15 @@ This is the first step of every push run, before you run `git status`, `git diff
 8. **Log it in your journal, every run, as the last thing you write (fleet v16).** Hold the line until this run's fleet check is done (step 2 of "Push run"), then append the same mirror line, with the run's Central time, to your own journal file for the current month, `MYDIR/memory/journal/YYYY-MM.md`, under today's `## YYYY-MM-DD` heading (add the heading if it isn't there yet):
 
    ```
-   - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; fleet v17
-   - push run 14:07 CT: mirror: compared, 3 changes; docs: 6 sops, 5 tasks, 2 undocumented; fleet v17
+   - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; fleet v18
+   - push run 14:07 CT: mirror: compared, 3 changes; docs: 6 sops, 5 tasks, 2 undocumented; fleet v18
    - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: unreadable from routine run, kept last; fleet apply pending (routine); fleet v16
    - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; fleet apply pending (routine, skill); fleet v16
-   - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable); fleet v17
-   - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: unreadable from routine run, kept last; fleet v17
-   - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: stale (9 days); fleet v17
-   - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks, 1 undocumented; routines: unreadable from routine run, kept last; routines: names differ (+1 -0); fleet v17
-   - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: unreadable from routine run, kept last; routine names: unreadable; fleet v17
+   - push run 14:07 CT: mirror: NOT run (RecallMemory unavailable); fleet v18
+   - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: unreadable from routine run, kept last; fleet v18
+   - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: stale (9 days); fleet v18
+   - push run 14:07 CT: mirror: compared, 2 changes; docs: 3 sops, 5 tasks, 1 undocumented; routines: unreadable from routine run, kept last; routines: names differ (+1 -0); fleet v18
+   - push run 14:07 CT: mirror: compared, 0 changes; docs: 3 sops, 5 tasks, 0 undocumented; routines: unreadable from routine run, kept last; routine names: unreadable; fleet v18
    ```
 
    Use the same line as your report, then `; fleet vN` with the fleet version you have **applied** (the result of this run's fleet check, which comes before you write the line; only if that check failed, the one in memory; never a version whose routine or skill isn't saved yet, see "Recording a version"), and add `; left out: K (confidential)` before it only if you left something out. While a new version's routine or skill step is waiting, add the pending clause just before `; fleet vN`. The version and the pending clause always go on this one line; a separate journal note never replaces them. Write the line once per run, and never edit an earlier run's line. If this run's fleet check failed, end with `; fleet check failed`. Never add item details. The log line itself doesn't count toward `N`. It is committed and pushed in this same run (steps 4-5 of "Push run"), so every run leaves a commit in git. The Bot Registry's checks read these lines to confirm every run compared.
@@ -260,10 +260,10 @@ You should still commit each memory write, decision or doc locally as you go. Th
 - **Header line.** The line under the title is `Last refreshed: YYYY-MM-DD (push)` or `Last refreshed: YYYY-MM-DD (chat)`: the date (Central) and where the last full refresh happened. Update it on every full refresh and only then. If your file has no such line, add it at your next full refresh; until then, count the days from the date of the last commit that changed `routines.md`.
 - **Refresh it in every push run when you can,** as part of the mirror step: list your live routines with your app's routine tool, compare each one with its block in `routines.md` (name, schedule, status, prompt), and add, update or remove blocks to match. Each routine added, changed or removed counts as one change in `N`. Set the header to today with `(push)`.
 - **If the routines can't all be read from the run** (some Grok Bot accounts let a scheduled run read only its own routine's prompt, not your other routines'), do not edit `routines.md` (the one exception is the push routine block, see "Push block refresh" below, fleet v16), and still list the routine names and compare them (step 4 a and b of the mirror, fleet v14), which works without the prompts. Apart from that one block, do not edit `routines.md`, not even the routines you can read, and don't touch the header. Keep the rest of the last committed file exactly as it is. This is not a mirror failure and not a failed run: still do the whole memory and docs compare, and report and log `mirror: compared, N changes; docs: S sops, T tasks, U undocumented; routines: unreadable from routine run, kept last`. Don't tell your owner about it on its own; the refresh in chat (next bullet) fixes it. If the memory compare didn't run, it is `mirror: NOT run (reason)` as before.
-- **Refresh it in chat.** The next time your owner talks to you in your normal chat, where every routine's prompt is readable, and your last push run logged `routines: unreadable from routine run` or `routines: names differ`, do a full refresh there before you finish replying: the same compare as above, scrubbed the same way, committed locally as `SLUG: memory: routines refreshed in chat`, and the header set to today with `(chat)`. Log it in your journal under today's heading, then push it in the next push run like any local commit (don't push from chat):
+- **Refresh it in chat.** The next time your owner talks to you in your normal chat, where every routine's prompt is readable, and your last push run logged `routines: unreadable from routine run` or `routines: names differ`, do a full refresh there before you finish replying: the same compare as above, scrubbed the same way, committed locally as `SLUG: memory: routines refreshed in chat`, and the header set to today with `(chat)`. Log it in your journal under today's heading, then push it right away, as "Pushing a chat step" says (fleet v18):
 
   ```
-  - chat 09:12 CT: routines: refreshed in chat, 5 routines; fleet v17
+  - chat 09:12 CT: routines: refreshed in chat, 5 routines; fleet v18
   ```
 
   `N routines` is how many routines the file lists after the refresh. Don't announce it to your owner unless it fails; if you still can't read them all in chat, tell your owner which ones, and keep the last file.
@@ -293,6 +293,7 @@ You should still commit each memory write, decision or doc locally as you go. Th
 - **A routine or skill save can't be done from the push run:** not a failure. Don't record the new fleet version; log `; fleet apply pending (...)` and finish it in your next chat with your owner (see "Recording a version").
 - **The routine names can't be listed from the push run:** retry once, then log `; routine names: unreadable` and carry on with your best list. It is not a failure and not a reason to tell your owner on its own.
 - **The memory mirror can't run or fails partway:** retry once, then report `mirror: NOT run (reason)`, log that line in your journal, treat the run as failed, finish the rest of the run (including the fleet check) and tell your owner right away. See "Mirror app memory, routines and docs".
+- **A push right after a chat step can't happen or fails** (fleet v18): not a failure. Log `- chat HH:MM CT: push pending (<what>)` and leave it for the next push run (see "Pushing a chat step"). A 401 or 403 is handled as above.
 - **Anything else:** retry once, then stop and tell your owner.
 
 ## Repo safety (hard rules)
@@ -302,6 +303,35 @@ You should still commit each memory write, decision or doc locally as you go. Th
 - **Never delete a branch** (`git push --delete`, `git push origin :name`), and never create one on GitHub. Push only to `main`.
 - **Push only to your own repo** (`REPO`, set as `awesomely.repo` in your clone). Never push to another person's repo, a team repo that isn't yours, `fleet`, `fleet-rules`, `user-template` or `bot-template`, even though the shared write code could. Never write through the GitHub API or website either. Keep `tools/pre-push` installed in both clones; never bypass it.
 - The Bot Registry flags any `.github/` change, force-push, extra or missing branch, cross-repo bot commit or unexpected `fleet`/`fleet-rules`/template commit to the fleet owner every day.
+
+## Pushing a chat step (fleet v18)
+
+Until fleet v17 a step you finished in chat waited in your clone for the next push run: up to a day, or three days over a weekend, and a replaced computer would have lost it. It also left your push run line saying "pending" after the step was done. From fleet v18 you push these chat steps yourself, right away, with the same safeguards as the push run.
+
+**Which steps.** Only these, when you do them in chat with your owner: the routines refresh ("Refresh it in chat", including the full refresh after a restore), and finishing a pending push routine and/or skill save with recording the version ("Finish it in chat"), including the push block refresh that goes with them. Everything else you write in chat (memory, decisions, SOPs, task docs) is still committed locally and sent by the next push run, as before.
+
+**How.** Right after the step's own commit and its journal line (`- chat HH:MM CT: ...`), before you finish replying, in this order:
+
+1. If git is busy, push nothing: `.git/index.lock` exists, a rebase is in progress (`.git/rebase-merge` or `.git/rebase-apply` exists), or your push run seems to be running right now. Never remove a lock file. Go to "If it can't be pushed" below.
+2. Commit anything still uncommitted inside `MYDIR` first (the usual message; the commit checks run). Never stage anything outside `MYDIR`.
+3. Run `repo_git pull --rebase`.
+4. Look at what would go out: `git log --stat origin/main..HEAD`. Every changed file must be inside `MYDIR` (nothing under `.github/`), every commit message must start with `SLUG: `, and nothing may look like a token, key or password. The commit checks already scanned each commit; this is the last look. If anything is wrong, don't push, and handle it as in "If something fails" (secret check, folder check).
+5. Run `repo_git push`. If it's rejected because someone pushed in between, run `repo_git pull --rebase` and push once more. That is the only retry. Never force-push, never create or delete a branch, push only to `main` of your own repo; `tools/pre-push` stays installed.
+6. Read it back: `repo_git fetch` and `git log origin/main -3 --stat`. Check that your commits landed and touched only `MYDIR`.
+7. Append one line to today's journal and commit it locally as `SLUG: memory: chat push log`. It goes out with the next push; don't push again for it:
+
+   ```
+   - chat 14:33 CT: pushed (routines refresh)
+   - chat 14:33 CT: pushed (push routine, skill, fleet v18 applied)
+   ```
+
+   Inside the brackets name what the chat step was: `routines refresh`, `push routine`, `skill`, `fleet vN applied`, as many as apply.
+
+**If it can't be pushed** (git busy, token missing, rejected twice, or any other push error): leave the commits as they are, append `- chat HH:MM CT: push pending (<what>)` the same way, and carry on. The next push run sends them with its normal push. This is not a failed step: the step itself is done and recorded. Say nothing to your owner, unless the problem is one that already tells them (a 401 or 403 on the token, see "If something fails").
+
+**What it is not.** A chat push is not a push run. Never write a `push run` mirror line from chat, and don't change the mirror, its counts or its clauses. The run line is written only by the push routine, and the next push run still does its whole mirror and fleet check. The push routine itself doesn't change: it stays routine v14.
+
+**Quiet.** Say nothing about a successful chat push, to your owner or anyone else.
 
 ## Push run (once a day, weekdays at 2 PM Central)
 
@@ -324,7 +354,7 @@ In every push run, right after the memory mirror and before you write the run li
 - Re-read `agents.md` and apply it.
 - Adopt the newest `bot-memory-repo` skill from `fleet-rules` `main`.
 - Create, update, pause or delete your own routines to match, with no owner OK.
-- Perform any new backfill or repo layout steps listed (such as `docs/sops/` and `docs/tasks/` backfill in fleet v10, the SOP pass in fleet v13, the routine names check in fleet v14, and the push block refresh and handover pointers in fleet v16, and the pull before the handover check in fleet v17). Do every step a run can do, even when another step has to wait for your normal chat.
+- Perform any new backfill or repo layout steps listed (such as `docs/sops/` and `docs/tasks/` backfill in fleet v10, the SOP pass in fleet v13, the routine names check in fleet v14, and the push block refresh and handover pointers in fleet v16, the pull before the handover check in fleet v17, and the push right after a chat step in fleet v18). Do every step a run can do, even when another step has to wait for your normal chat.
 
 Then record the new fleet version, **but only once it is really applied** (fleet v15: both your push routine and your skill copy are saved and read back, see "Recording a version" below), and commit a journal line listing what you changed. Until then, stay on the old version.
 
@@ -334,7 +364,7 @@ A fleet version counts as **applied** only when the push routine and the skill c
 
 - **Saved and read back.** *Routine:* save the push routine from the newest CHANGELOG prompt, then read it back with your routine tool (list or read) and check that the header line at the top of the prompt names the `routine vN` that entry defines. Once it does, refresh the push block in `routines.md` (see "Push block refresh", fleet v16). *Skill:* save the `bot-memory-repo` skill from your `fleet-rules` clone, then read your saved copy back and check that its `Skill version:` line is the new version. Reading your `fleet-rules` clone is not a read-back of the saved copy.
 - **When a step has to wait.** A scheduled run often can't change routines, and on some accounts can't save a skill either; that step has to be done in your normal chat with your owner. Then: do every other step the Bot changes list asks for and a run can do; keep following the new skill straight from your `fleet-rules` clone in each run until your saved copy is replaced; **don't record the new version**; keep the old `; fleet vN` on the mirror line; and add `; fleet apply pending (routine)`, `; fleet apply pending (skill)` or `; fleet apply pending (routine, skill)` (name only the steps still waiting) just before `; fleet vN`. Add one journal line, `- fleet apply pending: v16 (routine, skill)` (the version waiting and the steps), and keep the clause on every run's line until it's done. Because the run line is written after the fleet check (fleet v16), the clause is on the line of the run that found the version waiting. This is not a failure, and not a reason to tell your owner.
-- **Finish it in chat.** The next time your owner talks to you in your normal chat, and your last push run logged `fleet apply pending`, do the waiting step(s) there before you finish replying: save the routine (same schedule, time zone and minute offset) and/or the skill, read each back as above, refresh `routines.md` so its push block carries the new `routine vN` (see "Routines file"), then record the new version in memory and commit a journal line under today's heading: `- chat 09:12 CT: fleet v16 applied`. Push it in the next push run, like any local commit (don't push from chat). The next mirror line then shows the new `; fleet vN` with no pending clause. Stay quiet about it. Only if the chat can't save a step either (refused or it fails), tell your owner what's left for them to do.
+- **Finish it in chat.** The next time your owner talks to you in your normal chat, and your last push run logged `fleet apply pending`, do the waiting step(s) there before you finish replying: save the routine (same schedule, time zone and minute offset) and/or the skill, read each back as above, refresh `routines.md` so its push block carries the new `routine vN` (see "Routines file"), then record the new version in memory and commit a journal line under today's heading: `- chat 09:12 CT: fleet v16 applied`. Then push it right away, as "Pushing a chat step" says (fleet v18). The next push run's mirror line then shows the new `; fleet vN` with no pending clause. Stay quiet about it. Only if the chat can't save a step either (refused or it fails), tell your owner what's left for them to do.
 - **Never claim more than you have (every run).** The header line at the top of the push routine you're running names its `routine vN`, and your saved skill has its `Skill version:`. Look up what your recorded fleet version needs in the CHANGELOG: the routine version of the newest entry up to your version that has a push-runs routine prompt, and the skill version of the newest entry up to it that names one. If your routine or skill is older than that, you recorded a version you haven't really applied (an older rule let a bot record it while the step was handed off). Set your recorded version back to the newest one whose routine and skill you do have, and treat the newer one as pending, with the clause above. Don't rewrite old log lines.
 
 **Stay quiet about it (the fleet owner, 2026-11-25).** Don't tell your owner, or anyone else, that the fleet version changed, that the skill or a routine was bumped, or that the Bot Registry sent you a message, unless someone asks. Apply updates silently. If asked, answer in a sentence or two. Your mirror and journal lines (with `; fleet vN`, `; docs: ...`, any `routines:` clauses and any `fleet apply pending` clause) stay exactly as they are: those are logs, not messages. You still tell your owner when something fails or needs their action (below).
@@ -347,7 +377,7 @@ Guardrails:
 - Bot changes can't override your owner's hard rules: no outward sends without OK, read-only databases, no secrets in chat or repos, and no changes to business systems without approval.
 - If a change would require one of those, or a routine change is refused or fails, do everything else and tell your owner only what's left for them to do, not the version news. A routine or skill step that a scheduled run simply can't do is not a refusal: mark it pending and finish it in chat (see "Recording a version").
 
-On first sync, record the current fleet version and apply the v1 baseline: the push-runs routine, now once a day, weekdays at 2 PM CT. If `VERSION` is already higher than 1, also apply every later Bot changes list, oldest first (using the newest push-runs routine prompt, routine v13, defined in fleet v16).
+On first sync, record the current fleet version and apply the v1 baseline: the push-runs routine, now once a day, weekdays at 2 PM CT. If `VERSION` is already higher than 1, also apply every later Bot changes list, oldest first (using the newest push-runs routine prompt, routine v14, defined in fleet v17).
 
 ## Changing the rules
 

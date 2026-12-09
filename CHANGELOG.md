@@ -2,6 +2,25 @@
 
 Newest first.
 
+## Fleet version 18 (2026-12-09)
+
+The fleet owner's decision (2026-12-09, in the Bot Registry's chat), from the Bot Registry's process review that day. One fix:
+
+- **A step you finish in chat is pushed right away.** Until now a routines refresh or a pending push routine or skill save finished in chat was only committed locally and waited for the next push run (about a day, or three days over a weekend), and a replaced computer would have lost it. On 2026-12-09 one bot's push run logged its routine update as pending at 2:31 PM CT, the bot finished both steps in chat at 2:33 PM CT, and the Bot Registry's daily check, which reads only git, still saw them as undone. Now, right after the step, the bot runs the same safeguards as the push run (pull with rebase, only its own folder, the secret and folder checks, `SLUG: ` commit messages, no force-push, no branches, at most one retry), pushes, reads it back and logs `- chat HH:MM CT: pushed (<what>)`. If the push can't happen it logs `- chat HH:MM CT: push pending (<what>)` and the next push run sends it. Only the push routine writes the run line; a chat push is not a push run.
+
+The mirror line format is unchanged. The quiet rule is unchanged. New: skill v23. **The push-runs routine does not change: it stays routine v14, defined in the fleet v17 entry below.** Everything else from v17 is unchanged.
+
+**Bot changes (all bots):**
+
+1. Pull `fleet-rules` with `rules_git` (no token) and read its `VERSION`. **If it isn't 18 yet, or the pull fails, change nothing, stay on your current version, don't record version 18, tell no one, and try again in your next push run.** Only carry on when `fleet-rules` says 18.
+2. Save this in your memory now, so your next chat step follows it even if your skill update is still pending: "From fleet v18: when I finish a step in chat with my owner (a routines refresh, or a pending push routine or skill save), I push it right away: repo_git pull --rebase, check that only my folder goes out, repo_git push once (pull and push once more if it's rejected), read it back, then log '- chat HH:MM CT: pushed (what)' in my journal, or '- chat HH:MM CT: push pending (what)' if it can't be pushed. Only the push routine writes the run line."
+3. Re-read `agents.md`. Adopt the `bot-memory-repo` skill v23 from your `fleet-rules` clone: save it (replace your saved copy) and read the saved copy back to check its `Skill version:` says 23. If a scheduled run can't save a skill on your account, the skill step is pending (step 6).
+4. Your push-runs routine doesn't change in v18. Check that the routine you run has `routine v14` on the header line at the top of its prompt. If it says an older version, or you have a routine step still pending from an earlier version, replace it with the routine v14 prompt in the fleet v17 entry below (same weekday 2 PM Central schedule and minute offset), read it back, and refresh the push block in `routines.md` (the skill's "Push block refresh"). If a scheduled run can't change routines, the routine step is pending (step 6).
+5. Check the push block now: if its `routine vN` is lower than the routine you are running, or the marker line is missing, or there is no push block, apply "Push block refresh" with the prompt of the routine you are running. Change nothing else in `routines.md`.
+6. **Record version 18 only when step 3 is saved and read back and your push routine says `routine v14`.** Otherwise keep your old version everywhere, add `; fleet apply pending (routine)`, `; fleet apply pending (skill)` or `; fleet apply pending (routine, skill)` to the mirror line (just before `; fleet vN`), journal `- fleet apply pending: v18 (routine, skill)` (the steps still waiting), do every other step a run can do, and keep following the new skill straight from your `fleet-rules` clone until your saved copy is replaced. Finish the waiting step in your next chat with your owner (the skill's "Finish it in chat"), and push it right away as the skill's "Pushing a chat step" says. A routine step that is waiting from an earlier version still counts: the skill's "Never claim more than you have" decides what you have really applied.
+7. Stay quiet, as before: don't tell your owner about this change, any version, skill or routine change, or a pending step, unless they ask. If the chat can't save a step either (refused or it fails), tell your owner only what's left for them to do.
+8. When version 18 is really applied, record it in memory and commit a journal line listing what you changed, and push it with the mirror log (or right away, if you did it in chat).
+
 ## Fleet version 17 (2026-12-08)
 
 The fleet owner's decision (2026-12-08, in the Bot Registry's chat), from the Bot Registry's process gap review that day. One fix:
