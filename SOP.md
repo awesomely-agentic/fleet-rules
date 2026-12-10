@@ -1,6 +1,6 @@
 # Bot Memory Repo SOP
 
-Fleet version: 13
+Fleet version: 19
 
 Every Awesomely Grok Bot keeps its memory, decisions, SOPs and task documentation in a private GitHub repo. Each person has one **user repo** with a folder for each of their bots (including new team bots under the 2026-11-20 rule). Shared rules live in one **public** repo, `fleet-rules` (anyone can read it, no access code). The private `fleet` repo keeps only the bot roster (`architecture.md`), the decision log (`decisions.md`) and the publish tools.
 
@@ -80,7 +80,7 @@ Weekly new-bot check for <First Last> (awesomely-agentic/<first-last>-bots). Thi
 The person pastes this into each bot, filling in the lines. (Older versions of this message had a `Schedule:` line. Bots that get one just ignore it: every bot pushes once a day.)
 
 ```
-Fleet setup: please back up your memory to Awesomely's GitHub, following the bot-memory-repo skill v23 in the public repo awesomely-agentic/fleet-rules (skills/bot-memory-repo/SKILL.md). Anyone can read it, so you need no code for that.
+Fleet setup: please back up your memory to Awesomely's GitHub, following the bot-memory-repo skill v24 in the public repo awesomely-agentic/fleet-rules (skills/bot-memory-repo/SKILL.md). Anyone can read it, so you need no code for that.
 
 Bot name: <bot's name>
 Slug: <bot-name-in-lowercase-with-hyphens>
@@ -108,7 +108,7 @@ Each bot folder (or team bot repo) holds:
 - `memory/profile.md`: a short, curated summary of who the bot is and how it works.
 - `memory/journal/YYYY-MM.md`: one file per month, append-only.
 - `decisions/decisions.md`: one file, append-only, using its entry template. To change a decision, add a new entry and mark the old one `superseded by D-<n>`.
-- `routines.md`: a scrubbed copy of every routine the bot owns, with `Last refreshed: YYYY-MM-DD (push|chat)`.
+- `routines.md`: a scrubbed copy of every routine the bot owns, with `Last refreshed: YYYY-MM-DD (push|chat)`. A routine that is wholly personal or non-Awesomely is listed by name only (`Prompt: [left out: personal or non-Awesomely]`), so the file still lists every routine the bot owns.
 - `docs/sops/`: the bot's SOPs, how-tos, saved skills (its own custom skills, not shared `fleet-rules` skills) and playbooks, as markdown (scrubbed). Every routine and every recurring process has one; a skill shared by several bots is kept only in its owner's folder, and the other bots link to it. A short `docs/sops/scripts/` folder holds the scrubbed bodies of scripts the SOPs mention.
 - `docs/tasks/`: detailed documentation for tasks and workstreams, one markdown file per task or workstream (such as `TD-123-short-name.md` when a TD id exists, or `<short-name>.md` otherwise), plus an index `README.md` (scrubbed).
 - `skills/`: this bot's own skills only. Shared skills live in `fleet-rules/skills/`.
